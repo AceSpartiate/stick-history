@@ -270,5 +270,25 @@
  "oglethorpe": {
   "text": "I desire you would have ye Inclosed account of the Insurrection of the Carolina Negroes inserted in some News papers.",
   "desc": "An English gentleman soldier of about forty-three, governing a young colony: brisk, confident and commanding, a strong clear voice, an English accent of the early 1600s, not American."
+ },
+ "parris": {
+  "text": "It never broke forth to any considerable Light, until diabolical Means was used, by the making of a cake by my Indian Man.",
+  "desc": "An English minister of about thirty-nine in a small farming parish, anxious and aggrieved, reading from his own church book: earnest, tight and a little defensive, a medium voice, an English accent of the early 1600s, not American."
+ },
+ "hathorne": {
+  "text": "Sarah Good do you not see now what you have done, why doe you not tell us the truth.",
+  "desc": "An English magistrate of about fifty, questioning a prisoner: stern, clipped and certain, a hard low voice, an English accent of the early 1600s, not American."
+ },
+ "fisk": {
+  "text": "Salem, July sixteen ninety-two: the jury found Rebecca Nurse not guilty; the court objected; the jury found her guilty.",
+  "desc": "An English farmer of about forty, foreman of a jury, explaining a hard decision in a letter: plain, careful and troubled, a steady medium voice, an English accent of the early 1600s, not American."
+ },
+ "easty": {
+  "text": "Salem prison, September sixteen ninety-two: condemned, Mary Easty asked the judges to test the confessors, not to spare her.",
+  "desc": "An English farm wife of about fifty-eight, condemned and writing to her judges: calm, dignified and grieved but steady, a soft clear mature female voice, an English accent of the early 1600s, not American."
+ },
+ "sewall": {
+  "text": "Boston, 14 January sixteen ninety-seven: Sewall stood while his bill was read at the fast.",
+  "desc": "An English merchant and judge of about forty-five, confessing a wrong before his church: grave, humble and sincere, a warm low voice, an English accent of the early 1600s, not American."
  }
 }

@@ -82,8 +82,13 @@
   /* the comparison board (Chapter XIII on): each cell's readout "On the board: “quote” writer, date.
      there." and its button "“quote” (writer, year)" are joined at run time from COMPARE_CELLS; built
      here through the game's own compareTag, for every cell any chapter defines (27 Nov) */
-  try{if(typeof COMPARE_CELLS==="object"&&typeof compareTag==="function")for(const k of Object.keys(COMPARE_CELLS)){
-    const c=COMPARE_CELLS[k];
+  /* 28 Nov: and a cell's dated lines (Chapter XV's "bay.gov@1692", COMPARE_CELLS[k].then), the same
+     way, plus the board's own "1692 “quote” writer, date. there." under the cell */
+  const CELLS=[];
+  try{for(const k of Object.keys(COMPARE_CELLS)){CELLS.push(COMPARE_CELLS[k]);
+    for(const t of (COMPARE_CELLS[k].then||[])){CELLS.push(t);
+      off.innerHTML="<div class=\"cmpThen\"><b>"+t.when+"</b> “"+t.q+"”<small>"+compareTag(t)+"</small></div>";add(readableText(off),'narrator');}}}catch(e){}
+  try{if(typeof COMPARE_CELLS==="object"&&typeof compareTag==="function")for(const c of CELLS){
     off.innerHTML="<p>On the board: “"+c.q+"” "+compareTag(c)+"</p>";add(readableText(off),'narrator');
     const yr=(String(c.when).match(/1[0-9]{3}/)||[""])[0];
     add(clean("“"+c.q+"” ("+String(c.who).split(",")[0]+(yr?", "+yr:"")+")"),'narrator');
