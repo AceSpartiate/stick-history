@@ -56,6 +56,8 @@ VOICES = {
     "devries": (27, 0.95), "hart": (24, 1.02), "penn": (26, 1.00), "pastorius": (25, 0.97),
     # Chapter XIV
     "mdclerk": (24, 1.03), "izard": (27, 0.97), "boltzius": (25, 0.96), "oglethorpe": (26, 1.04),
+    # Chapter XV (Easty is voice:"female")
+    "parris": (25, 0.98), "hathorne": (27, 0.95), "fisk": (24, 1.00), "easty": (21, 0.96), "sewall": (26, 0.97),
 }
 FEMALE = (21, 1.0)  # bf_emma, for any speaker marked voice:"female"
 
@@ -67,7 +69,10 @@ SAY = [(r"\bKecoughtan\b", "Kick-oh-tan"), (r"\bPaspahegh\b", "Pass-pa-hay"),
        # 28 Nov: abbreviations now stay inside their sentence, so say them as words
        (r"\bSt\. (?=[A-Z])", "Saint "), (r"\bCapt\. ", "Captain "), (r"\bGov\. ", "Governor "),
        (r"\bSr\. (?=[A-Z])", "Sir "), (r"\bpp\. ", "pages "), (r"\bp\. (?=\d)", "page "),
-       (r"\bMessrs\. ", "Messieurs "), (r"\bCol\. ", "Colonel ")]
+       (r"\bMessrs\. ", "Messieurs "), (r"\bCol\. ", "Colonel "),
+       # 28 Nov, Whisper: "amongst vs" was heard "Versailles"; Brent's "Gour", "sd", "uote" misread
+       (r"\bvs\b", "us"), (r"\bGour\b", "Governor"), (r"\bsd\b", "said"), (r"\buote\b", "vote"),
+       (r"(\u00a3[\d,]+) (\d+)s\b", r"\1 \2 shillings")]   # "\u00a3578 12s" was "twelve s"
 
 
 def fnv1a(s):

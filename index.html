@@ -12087,7 +12087,8 @@ function speechText(t){
   x=x.replace(/\u2026|\.\.\./g,", ");
   return x.replace(/\s+/g," ").replace(/\s+([.,;:!?])/g,"$1").trim();
 }
-const ABBREV_STOP=/(?:^|[\s(\u201c"])(?:St|Mr|Mrs|Messrs|Dr|Capt|Gov|Rev|Col|Gen|Lt|Sgt|Sr|Jr|pp?|vol)\.$/;
+/* "Sr."/"Jr." after a comma close a name ("Joseph Hutchinson, Sr."), so only "Sr." standing for Sir glues */
+const ABBREV_STOP=/(?:^|[\s(\u201c"])(?:St|Mr|Mrs|Messrs|Dr|Capt|Gov|Rev|Col|Gen|Lt|Sgt|pp?|vol)\.$|(?:^|[^,]\s)Sr\.$/;
 function chunkForSpeech(t){
   const out=[];
   /* "1. This shows that..." splits after the item number, so the number is spoken as its
@@ -40763,7 +40764,7 @@ const SAL_TRAY4=[
   {t:"In her old cellar wall, “several Poppets, made up of Rags and Hogs Brussels” (the Blys, in Mather)",k:4,why:"Object: things found by the men taking down the wall."},
   {t:"A search of her body; at a second search “there was no such thing to be seen” (Mather)",k:5,why:"Search: the first finding, gone at the second."}];
 /* the Return, item VI (Cases, 1693, Postscript; page-checked and corrected) laid over the same pile */
-const SAL_RET_KEYS=["Not enough","Not named"];
+const SAL_RET_KEYS=["Called not enough","Not mentioned"];   /* lead, 28 Nov (play-test): "Not named" read as a person not named */
 const SAL_RET=[
   {t:"The spectre: her shape pinching them",k:0,why:"Item VI: more is needed “than barely the Accused Persons being Represented by a Spectre”."},
   {t:"The look and touch: revived at her touch",k:0,why:"Item VI: not “an Infallible Evidence of Guilt”."},
@@ -44178,7 +44179,7 @@ updateInk();
    chased once per session; a failed or offline fetch does nothing at all; and the
    reload carries ?v= so it cannot be answered from the same cache that caused it.
    Existing query parameters are preserved, so ?admin survives an update. */
-const BUILD="20261128-1259";
+const BUILD="20261128-1431";
 (function(){
   try{
     if(!window.fetch||location.protocol==="file:")return;

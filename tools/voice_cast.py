@@ -170,6 +170,17 @@ CAST = {
                 "and plain, a steady medium voice, a German accent of the 1700s.",
     'oglethorpe': f"An English gentleman soldier of about forty-three, governing a young colony: brisk, confident and "
                   f"commanding, a strong clear voice, {ENG}.",
+    # Chapter XV: Salem, 1692. All five were English-born or raised in English speech; the accent stays {ENG}
+    'parris': f"An English minister of about thirty-nine in a small farming parish, anxious and aggrieved, reading "
+              f"from his own church book: earnest, tight and a little defensive, a medium voice, {ENG}.",
+    'hathorne': f"An English magistrate of about fifty, questioning a prisoner: stern, clipped and certain, a hard "
+                f"low voice, {ENG}.",
+    'fisk': f"An English farmer of about forty, foreman of a jury, explaining a hard decision in a letter: plain, "
+            f"careful and troubled, a steady medium voice, {ENG}.",
+    'easty': f"An English farm wife of about fifty-eight, condemned and writing to her judges: calm, dignified and "
+             f"grieved but steady, a soft clear mature female voice, {ENG}.",
+    'sewall': f"An English merchant and judge of about forty-five, confessing a wrong before his church: grave, "
+              f"humble and sincere, a warm low voice, {ENG}.",
 }
 REEL_GAP = 0.6
 
