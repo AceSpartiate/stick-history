@@ -40896,8 +40896,11 @@ function salRows(kick,title,intro,rows,keys,id,done){
   const w=salW();
   w.marks[id]=(w.marks[id]&&w.marks[id].length===rows.length)?w.marks[id]:rows.map(function(){return null;});
   let h=intro;
+  /* play-test, 28 Nov: six kinds in one unbroken row ran off the sheet at 1280 wide ("Search" cut
+     to "Sea", the mark out of sight); a long set of keys wraps, under its own line */
+  const wrap=keys.length>3?" style=\"flex-wrap:wrap;flex:1 1 100%\"":"";
   rows.forEach(function(r,i){
-    h+="<div class=\"captRow\"><span>"+r.t+"</span> <div class=\"captBtns\">"+keys.map(function(v,k){
+    h+="<div class=\"captRow\"><span>"+r.t+"</span> <div class=\"captBtns\""+wrap+">"+keys.map(function(v,k){
       return "<button class=\"btn small\" data-sl=\""+i+"\" data-v=\""+k+"\">"+v+"</button>";}).join(" ")+" <b class=\"captMark\" id=\"sl"+i+"\"></b></div></div>";});
   sickSheet(kick,title,h,[{t:"Done",fn:function(){
     const m=w.marks[id];
@@ -40943,13 +40946,47 @@ function salWork(d,task,secs,narr,opt,then){
   if(then)setTimeout(run,secs*620);
   playerDoes(task,secs,narr,Object.assign({},opt||{},d.cam?{cam:d.cam}:{}),function(){run();salAct(d);});
 }
+/* play-test, 28 Nov: "Ride out" was the player stooping by the horses; the ride was never seen.
+   Now the horse is readied, then the player rides it out of the yard toward Salem Village, in
+   shot. The rider is a copy of the player sat astride (the player himself is hidden for the
+   shot); horse and player are put back when the shot ends or is skipped */
+function salRide(d,narr){
+  d.worked=true;priceFace(d,d.reach||2.6);
+  const a=SAL.horse, G=WORLD.ground;
+  if(!a||!player){salWork(d,"tend",4,narr,{});return;}
+  const e=workAdd(player,"tend",{}), x0=a.g.position.x, z0=a.g.position.z, r0=a.g.rotation.y, K0=a.K;
+  let rider=null;
+  const mount=function(){
+    workRemove(e);player.visible=false;
+    rider=buildFigure(S.equip);const q=rider.userData.parts;
+    if(q&&q.hipL){figRest(q);q.hipL.rotation.x=q.hipR.rotation.x=-1.0;q.hipL.rotation.z=0.55;q.hipR.rotation.z=-0.55;
+      q.kneeL.rotation.x=q.kneeR.rotation.x=1.2;
+      if(q.shoulderL)q.shoulderL.rotation.x=q.shoulderR.rotation.x=-0.6;if(q.elbowL)q.elbowL.rotation.x=q.elbowR.rotation.x=-0.9;}
+    rider.position.set(0.7,1.0,0);rider.rotation.y=-Math.PI/2;a.g.add(rider);
+    a.K=Object.assign({},K0,{speed:5.5});a.tx=x0+22;a.tz=z0+42;a.state="walk";
+    a.g.rotation.y=Math.atan2(a.tz-z0,-(a.tx-x0));
+  };
+  const P=function(x,h,z){return [x,G(x,z)+h,z];};
+  playCutscene({skippable:true,steps:[
+    {cam:{to:P(32,7,18),look:P(18,2,2),cut:true},t:2.2},
+    {cam:{to:P(x0-12,6,z0+22),look:P(x0+10,3,z0+18),cut:true},t:4.5,narrate:narr,do:mount}]},
+    function(){workRemove(e);
+      if(rider){a.g.remove(rider);rider=null;}
+      player.visible=true;a.K=K0;a.g.position.set(x0,G(x0,z0),z0);a.g.rotation.y=r0;a.state="idle";a.t=a.t0=3;
+      salAct(d);});
+}
 /* a duty seen in the meeting-house: one shot of the shell, dressed for the scene, then the page */
 function salSee(d,secs,narr,from,to){
   d.worked=true;
   const H=SAL_HALL, G=WORLD.ground;
   const P=function(a){return [H[0]+a[0],G(H[0]+a[0],H[1]+a[2])+a[1],H[1]+a[2]];};
-  playCutscene({skippable:true,steps:[{cam:{to:P(from||[17,8,-2]),look:P(to||[0,3,-16]),cut:true},t:secs,narrate:narr}]},
-    function(){salAct(d);});
+  /* play-test, 28 Nov: the old default stood the camera in the end of a bench row, two crowd
+     hats filling the corner; and at 56 degrees the figures at the frame's edges leaned out. The
+     room is shown for its shot only, at a room's narrower view (as the court's and prison's) */
+  if(SAL.hall)SAL.hall.visible=true;
+  const f0=cam.fov;cam.fov=46;cam.updateProjectionMatrix();
+  playCutscene({skippable:true,steps:[{cam:{to:P(from||[17,8.5,-8]),look:P(to||[-2,3,-15]),cut:true},t:secs,narrate:narr}]},
+    function(){if(SAL.hall)SAL.hall.visible=false;cam.fov=f0;cam.updateProjectionMatrix();salAct(d);});
 }
 
 function salAct(d){
@@ -40964,8 +41001,8 @@ function salAct(d){
   }
   /* 0 · the parsonage */
   if(d.kind==="wood"&&!d.worked){
-    salWork(d,"lift",3.5,"The minister’s firewood, carried from the sled and stacked by his door.",{load:"wood"},function(){
-      if(SAL.wood){SAL.wood.drop();SAL.wood.drop();SAL.wood.drop();}});
+    salWork(d,"lift",4.5,"The minister’s firewood, carried from the sled and stacked by his door.",{load:"wood"},function(){
+      const P=SAL.wood;if(P){P.drop();setTimeout(P.drop,700);setTimeout(P.drop,1400);}});
     return;
   }
   if(d.kind==="wood"){
@@ -40994,7 +41031,8 @@ function salAct(d){
   }
   /* 1 · ingersoll's */
   if(d.kind==="horses"&&!d.worked){
-    salWork(d,"tend",4,"The magistrates’ horses, fed and watered at Ingersoll’s rail. The county pays.",{});
+    salWork(d,"tend",4,"The magistrates’ horses, fed and watered at Ingersoll’s rail. The public pays.",{},function(){
+      if(SAL.fodder)SAL.fodder.show();});
     return;
   }
   if(d.kind==="horses"){
@@ -41011,13 +41049,13 @@ function salAct(d){
     salQuiz("Ingersoll’s · March 1692","The account",
       leafCard("Nathaniel Ingersoll’s bill","from 1 March 1692","Headed “Nathl Ingersolls Acct. v. Country”. Among the charges: “To 43d Cakes 6 qts Cider”, the magistrates’ dinner and drink, their horses, and drink for the guard.")+
       "<p>Who paid for it?</p>",
-      [["The county","The county","<p>The bill is against the “Country”: the county. The examinations ran on a tavern’s hospitality, and the county paid.</p>"],
-       ["The accused","Not the accused","<p>Prisoners paid their own jail fees. This bill, for the magistrates, went to the county.</p>"],
-       ["Samuel Parris","Not Parris","<p>Ingersoll billed the “Country”, the county, not the minister.</p>"]],"account");
+      [["The public","The public","<p>The bill is against the “Country”: the public purse. The examinations ran on a tavern’s hospitality, and the public paid.</p>"],   /* lead, 28 Nov (review): in 1692 Massachusetts "the Country" was usually the province; say "the public", not county or province */
+       ["The accused","Not the accused","<p>Prisoners paid their own jail fees. This bill, for the magistrates, went to the public.</p>"],
+       ["Samuel Parris","Not Parris","<p>Ingersoll billed the “Country”, the public purse, not the minister.</p>"]],"account");
     return;
   }
   if(d.kind==="copy1"&&!d.worked){
-    salSee(d,5,"The meeting-house, 1 March. Ezekiel Cheever writes each question and answer as it is spoken.");
+    salSee(d,5,"The meeting-house, 1 March. Ezekiel Cheever writes each question and answer as it is spoken.",[2,12.5,14],[0,2,-13]);
     return;
   }
   if(d.kind==="copy1"){
@@ -41048,7 +41086,7 @@ function salAct(d){
     return;
   }
   if(d.kind==="hear"&&!d.worked){
-    salSee(d,5,"24 March. Rebecca Nurse, an old woman and hard of hearing, stands before the magistrates.");
+    salSee(d,5,"24 March. Rebecca Nurse, an old woman and hard of hearing, stands before the magistrates.",[-16,11,-23.5],[3,1.5,-7]);
     return;
   }
   if(d.kind==="hear"){
@@ -41148,7 +41186,7 @@ function salAct(d){
   /* 5 · andover */
   if(d.kind==="ride"&&!d.worked){
     /* review, 28 Nov: "the afflicted" quoted in our voice (record, Content and framing) */
-    salWork(d,"tend",4,"Horse and man, sent up from Andover to fetch “the afflicted” from Salem Village.",{});
+    salRide(d,"Horse and man, sent up from Andover to fetch “the afflicted” from Salem Village.");
     return;
   }
   if(d.kind==="ride"){
@@ -41160,7 +41198,7 @@ function salAct(d){
   }
   if(d.kind==="touch"&&!d.worked){
     /* review, 28 Nov: "the afflicted" quoted in our voice (record, Content and framing) */
-    salSee(d,5,"Andover’s meeting-house. After prayer, the accused are blindfolded and their hands laid on “the afflicted”.",[8,8,10],[-2,3,-10]);
+    salSee(d,5,"Andover’s meeting-house. After prayer, the accused are blindfolded and their hands laid on “the afflicted”.",[16,7,-3],[-3,2.6,-11]);
     return;
   }
   if(d.kind==="touch"){
@@ -41236,7 +41274,7 @@ function salAct(d){
     return;
   }
   if(d.kind==="fast"&&!d.worked){
-    salSee(d,5,"The fast, 14 January 1697. Samuel Sewall stands while his bill is read, and bows.",[-6,7.5,-17],[6,3.5,2]);
+    salSee(d,5,"The fast, 14 January 1697. Samuel Sewall stands while his bill is read, and bows.",[-2,11,-19],[5,2.5,5]);
     return;
   }
   if(d.kind==="fast"){
@@ -41265,7 +41303,12 @@ function salAct(d){
     return;
   }
   if(d.kind==="names"){
+    /* play-test, 28 Nov: the act's names were never on screen, so the marks were a guess. Its
+       spellings of the hanged, as the result lines already quote them, are shown to compare
+       (noRead: a list to look along, not a line to hear, and it has no recording) */
+    const act=SAL_HANGED.filter(function(r){return r.k===0;}).map(function(r){return (r.why.match(/“[^”]+”/)||[""])[0];});
     salRows("Boston · October 1711","The act and the hanged",
+      "<div class=\"noRead\">"+leafCard("The act of 1711, its names as spelled","1711","Among its twenty-two: "+act.join(", ")+".")+"</div>"+
       "<p>Calef’s list of the hanged, against the names in the act of 1711. Mark each.</p>",SAL_HANGED,SAL_NAME_KEYS,"names",function(right){
         salDone("names");
         fortResult("Six Left Out","<p>"+(right===SAL_HANGED.length?"Every name marked as the act has it.":"Look again at the act’s list.")+"</p>"+
@@ -41302,9 +41345,14 @@ function salNext(){
 /* the meeting-house inside: boards, benches facing the magistrates' table, a beamed ceiling,
    windows of daylight boards. Built once at SAL_HALL, away from the village, and seen only in a
    duty's shot; its floor follows the ground in four-foot boards so every figure stands on it */
-function salHall(root,G){
+/* play-test, 28 Nov: scenes 1, 2, 5 and 7 showed one room four times over. o dresses the shell
+   for its use: o.wall, o.floor, o.win (the daylight's colour), o.table (the magistrates' table,
+   default on), o.pulpit (a pulpit and sounding board at the front), o.gallery (side galleries,
+   as Boston's South Meeting-House had). Returns the gallery's deck height above the floor */
+function salHall(root,G,o){
+  o=o||{};
   const cx=SAL_HALL[0], cz=SAL_HALL[1], X=20, Z0=cz-26, Z1=cz+20, H=14;
-  const g=new Geo(), wall=RGB(0x8a7050), wallD=RGB(0x5e4a34), floor=RGB(0x7a6448), beam=RGB(0x4e3c2a), win=RGB(0xe8e4d4), bench=RGB(0x6a5038);
+  const g=new Geo(), wall=RGB(o.wall||0x8a7050), wallD=RGB(0x5e4a34), floor=RGB(o.floor||0x7a6448), beam=RGB(0x4e3c2a), win=RGB(o.win||0xe8e4d4), bench=RGB(0x6a5038);
   let lo=1e9, hi=-1e9;
   for(const x of [-X,0,X])for(const z of [Z0,cz,Z1]){const y=G(cx+x,z);lo=Math.min(lo,y);hi=Math.max(hi,y);}
   for(let x=-X;x<X;x+=4)for(let z=Z0;z<Z1;z+=4){const gx=cx+x+2, gz=z+2;g.box(gx,G(gx,gz)+0.02,gz,4.04,0.36,4.04,shadeRGB(floor,0.9+srand(gx*0.7+gz)*0.14));}
@@ -41318,11 +41366,27 @@ function salHall(root,G){
   for(let r=0;r<5;r++)for(const sx of [-1,1]){const bx=cx+sx*10, bz=cz-6+r*5, by=G(bx,bz);
     g.box(bx,by+1.5,bz,12,0.3,1.3,bench);for(const k of [-5,5])g.box(bx+k,by+0.75,bz,0.4,1.5,1.1,wallD);}
   /* the magistrates' table and the bench behind it */
-  {const ty=G(cx,cz-18);g.box(cx,ty+2.7,cz-18,16,0.25,3.2,bench);for(const k of [-6,0,6])g.box(cx+k,ty+1.3,cz-18,0.3,2.6,2.6,wallD);
+  if(o.table!==false){const ty=G(cx,cz-18);g.box(cx,ty+2.7,cz-18,16,0.25,3.2,bench);for(const k of [-6,0,6])g.box(cx+k,ty+1.3,cz-18,0.3,2.6,2.6,wallD);
    g.box(cx,ty+1.5,cz-21.5,18,0.3,1.6,wallD);for(const k of [-8,0,8])g.box(cx+k,ty+0.75,cz-21.5,0.4,1.5,1.4,beam);}
+  /* the pulpit: a box on a platform three feet up, its stair, and the sounding board over it */
+  if(o.pulpit){const py=G(cx,cz-23.6), pz=cz-23.6;
+    g.box(cx,py+1.5,pz,4.4,3,3.4,wallD);g.box(cx,py+4.6,pz+1.55,4.4,3.2,0.3,bench);
+    for(const sx of [-1,1])g.box(cx+sx*2.05,py+4.6,pz,0.3,3.2,3.4,bench);
+    g.box(cx,py+6.25,pz+1.6,4.8,0.2,0.6,beam);
+    for(let s=0;s<5;s++)g.box(cx+3.2,py+0.3+s*0.6,pz+1.4-s*0.5,1.6,0.3,0.6,wallD);
+    g.oct(cx,pz-0.2,py+11.6,py+11.9,5.2,4.4,5.2,4.4,0.4,beam,wallD);g.box(cx,py+9.4,pz-1.5,0.3,4.6,0.3,beam);}
+  /* galleries along both sides, on posts, with a panelled front */
+  if(o.gallery){const dy=hi+7;
+    for(const sx of [-1,1]){const gx=cx+sx*(X-3.1), ex=cx+sx*(X-5.6);
+      g.box(gx,dy-0.2,(Z0+8+Z1-1)/2,5.4,0.4,Z1-1-Z0-8,wallD);
+      g.box(ex,dy+0.8,(Z0+8+Z1-1)/2,0.25,1.6,Z1-1-Z0-8,bench);
+      g.box(gx+sx*1.0,dy+1.5,(Z0+8+Z1-1)/2,1.3,0.3,Z1-1-Z0-8,shadeRGB(bench,0.85));
+      g.box(gx+sx*1.0,dy+0.65,(Z0+8+Z1-1)/2,1.0,1.3,Z1-1-Z0-8,wallD);
+      for(let z=Z0+9;z<Z1;z+=7){const fy=G(ex,z);g.box(ex,(fy+dy)/2,z,0.4,dy-fy,0.4,beam);}}}
   root.add(g.mesh(false,false));
   /* one collider over the whole floor: nobody walks here, and the ground's grass is not sown under it */
   solid(cx,(Z0+Z1)/2,X,(Z1-Z0)/2,LVL.MAIN,0);
+  return {deck:hi+7};
 }
 /* the jail: a heavy plank house, dark, with a barred window either side of a barred door */
 function salJail(root,G,x,z){
@@ -41372,11 +41436,76 @@ function salRail(root,G,x0,x1,z){
   root.add(g.mesh(false,false));solid((x0+x1)/2,z,(x1-x0)/2,0.4,LVL.MAIN,0);
 }
 /* a cord of split wood against a wall: rows of logs, ends showing, three high */
-function salCord(root,G,x,z,len){
+function salCord(root,G,x,z,len,rows){
   const g=new Geo(), bark=RGB(0x5a4632), end=RGB(0xb89a6a), gy=G(x,z);
-  for(let r=0;r<3;r++)for(let i=0;i<Math.floor(len/0.9);i++){const lx=x-len/2+0.45+i*0.9+(r%2)*0.3, ly=gy+0.45+r*0.82;
+  for(let r=0;r<(rows||3);r++)for(let i=0;i<Math.floor(len/0.9);i++){const lx=x-len/2+0.45+i*0.9+(r%2)*0.3, ly=gy+0.45+r*0.82;
     g.beam8([lx,ly,z-1.3],[lx,ly,z+1.3],0.85,0.8,bark,shadeRGB(bark,0.85));g.box(lx,ly,z+1.32,0.5,0.5,0.04,end);}
   root.add(g.mesh(false,false));solid(x,z,len/2,1.4,LVL.MAIN,0);
+}
+/* play-test, 28 Nov: the minister's wood was the work stack's thin rods, set down behind the
+   player, so the shot showed his back and the pile landed out of sight. Now split logs like the
+   cord's, a row at a time on a new cord before it: drop() shows the next row, in shot */
+function salCordGrow(root,G,x,z,len){
+  const bark=RGB(0x5a4632), end=RGB(0xb89a6a), gy=G(x,z), rows=[];
+  for(let r=0;r<3;r++){const g=new Geo();
+    for(let i=0;i<Math.floor(len/0.9);i++){const lx=x-len/2+0.45+i*0.9+(r%2)*0.3, ly=gy+0.45+r*0.82;
+      g.beam8([lx,ly,z-1.3],[lx,ly,z+1.3],0.85,0.8,bark,shadeRGB(bark,0.85));g.box(lx,ly,z+1.32,0.5,0.5,0.04,end);}
+    const m=g.mesh(false,false);m.visible=false;root.add(m);rows.push(m);}
+  solid(x,z,len/2,1.4,LVL.MAIN,0);
+  let n=0;
+  return {drop:function(){if(n<rows.length)rows[n++].visible=true;}};
+}
+/* a wood sled, its load of split wood still on it */
+function salSled(root,G,x,z){
+  const g=new Geo(), wood=RGB(0x6a5038), bark=RGB(0x5a4632), end=RGB(0xb89a6a), gy=G(x,z);
+  for(const k of [-1.1,1.1])g.beam8([x-3,gy+0.25,z+k],[x+3.2,gy+0.25,z+k],0.3,0.3,wood,wood);
+  g.beam8([x+3.2,gy+0.25,z-1.1],[x+3.9,gy+0.9,z-1.1],0.3,0.3,wood,wood);g.beam8([x+3.2,gy+0.25,z+1.1],[x+3.9,gy+0.9,z+1.1],0.3,0.3,wood,wood);
+  g.box(x,gy+0.55,z,6,0.2,2.6,shadeRGB(wood,0.9));
+  for(let r=0;r<2;r++)for(let i=0;i<5-r;i++){const lx=x-1.8+i*0.9+r*0.45, ly=gy+1.05+r*0.8;
+    g.beam8([lx,ly,z-1.1],[lx,ly,z+1.1],0.85,0.8,bark,shadeRGB(bark,0.85));g.box(lx,ly,z+1.12,0.5,0.5,0.04,end);}
+  root.add(g.mesh(false,false));solid(x,z,3.4,1.4,LVL.MAIN,0);
+}
+/* play-test, 28 Nov: Boston was the village's framed houses again. Brick houses of two storeys,
+   ridge along z, gable chimneys, the door and windows on the side that faces sx (+1 or -1 in x),
+   all of them in one mesh. hs: [[x, z, sx], ...] */
+function salBricks(root,G,hs){
+  const g=new Geo(), roof=RGB(0x4a3e36), dark=RGB(0x26221e), frame=RGB(0xd4ccbc), door=RGB(0x4a3626);
+  hs.forEach(function(h,n){
+    const x=h[0], z=h[1], sx=h[2], gy=G(x,z), w=10, d=15, H=13, rise=5;
+    const brick=RGB([0x8e4a34,0x9a5238,0x84463a][n%3]), brickD=shadeRGB(brick,0.78);
+    {const B=new Geo();B.box(x,gy+H/2-0.5,z,w,H+1,d,brick);B.shade(function(px,py){return 0.7+0.3*smooth01(gy,gy+H,py);});
+     g.p.push.apply(g.p,B.p);g.c.push.apply(g.c,B.c);}
+    g.box(x,gy+6.6,z,w+0.12,0.3,d+0.12,brickD);g.box(x,gy+0.4,z,w+0.12,0.8,d+0.12,brickD);
+    const L=Math.hypot(w/2+0.8,rise), a=Math.atan2(rise,w/2+0.8);
+    g.box(x-w/4-0.2,gy+H+rise/2,z,L,0.5,d+1.2,roof,a);g.box(x+w/4+0.2,gy+H+rise/2,z,L,0.5,d+1.2,shadeRGB(roof,0.86),-a);
+    g.tri([x-w/2,gy+H,z+d/2],[x+w/2,gy+H,z+d/2],[x,gy+H+rise,z+d/2],brick);g.tri([x-w/2,gy+H,z-d/2],[x,gy+H+rise,z-d/2],[x+w/2,gy+H,z-d/2],brick);
+    for(const k of [-1,1])g.box(x,gy+H-1+(rise+4)/2,z+k*(d/2-1),2.4,rise+4,1.8,brickD);
+    const fx=x+sx*(w/2+0.06);
+    for(const y of [3.4,9.4])for(const k of [-4.5,0,4.5]){if(y<5&&k===0)continue;
+      g.box(fx,gy+y,z+k,0.1,2.6,2.0,frame);g.box(fx+sx*0.05,gy+y,z+k,0.1,2.2,1.6,dark);}
+    g.box(fx,gy+2,z,0.12,4,2.6,frame);g.box(fx+sx*0.06,gy+1.9,z,0.12,3.7,2.2,door);
+    for(const y of [3.4,9.4])for(const k of [-2.4,2.4]){g.box(x+k,gy+y,z+d/2+0.06,1.8,2.4,0.1,frame);g.box(x+k,gy+y,z+d/2+0.11,1.4,2.0,0.1,dark);}
+    solid(x,z,w/2,d/2,LVL.MAIN,0);});
+  root.add(g.mesh(false,false));
+}
+/* hay forked down and a bucket of water by a rail: hidden until the horses are tended, so the
+   feeding is seen happen (play-test, 28 Nov: the tending left nothing behind) */
+function salFodder(root,G,spots,shown){
+  const g=new Geo(), hay=RGB(0xae9c66), hayD=RGB(0x857448), wood=RGB(0x6a5038), hoop=RGB(0x3e3a34), water=RGB(0x4e6a74);
+  for(const p of spots){const gy=G(p[0],p[1]);
+    if(p[2]==="b"){g.oct(p[0],p[1],gy,gy+1.2,1.0,1.0,1.2,1.2,0.4,shadeRGB(wood,0.85),wood);
+      for(const y of [0.25,0.95]){const r=1.06+y*0.17;g.oct(p[0],p[1],gy+y,gy+y+0.1,r,r,r,r,0.4,hoop,hoop);}
+      g.oct(p[0],p[1],gy+1.05,gy+1.12,1.12,1.12,1.12,1.12,0.4,water,water);}
+    else g.oct(p[0],p[1],gy-0.1,gy+0.9,2.2,1.6,0.9,0.6,0.5,hayD,hay);}
+  const m=g.mesh(false,false);m.visible=!!shown;root.add(m);
+  return {show:function(){m.visible=true;}};
+}
+/* a plank bench on two blocks, the seat at midSit's height (1.5), long along x or along z */
+function salSeat(root,G,x,z,alongZ,len){
+  const g=new Geo(), wood=RGB(0x6a5038), woodD=RGB(0x4e3a28), gy=G(x,z);
+  if(alongZ){g.box(x,gy+1.5,z,1.3,0.3,len,wood);for(const k of [-len/2+0.6,len/2-0.6])g.box(x,gy+0.75,z+k,1.1,1.5,0.4,woodD);}
+  else{g.box(x,gy+1.5,z,len,0.3,1.3,wood);for(const k of [-len/2+0.6,len/2-0.6])g.box(x+k,gy+0.75,z,0.4,1.5,1.1,woodD);}
+  root.add(g.mesh(false,false));
 }
 /* a cloth band over the eyes, at the face's own height (addFace draws the eyes at 1.678): the
    Andover women "were blindfolded" (their paper, Calef in Burr p. 375) */
@@ -41388,9 +41517,9 @@ function salBlind(f){
 function salLookEq(look){return {look:look,skin:"english",palette:"ink",cloak:"none_cloak",torso:"none_torso",accessory:"none_acc",
   head:"none_head",build:"build_normal",face:"plain",dye:{torso:"ink",breech:"ink",stock:"ink",cloak:"ink",head:"ink"}};}
 /* hands held out before them, as the touch was done */
-function salReach(f){
+function salReach(f,a){
   const q=f.userData.parts;if(!q)return f;
-  if(q.shoulderL){q.shoulderL.rotation.x=-1.2;q.shoulderR.rotation.x=-1.2;}
+  if(q.shoulderL){q.shoulderL.rotation.x=-(a||1.2);q.shoulderR.rotation.x=-(a||1.2);}
   if(q.elbowL){q.elbowL.rotation.x=-0.25;q.elbowR.rotation.x=-0.25;}
   return f;
 }
@@ -41415,7 +41544,7 @@ SITE_TERRAIN.salboston={sea:140,shore:100,flat:-60,deep:-1.0,fall:0.01,rise:0.6,
 
 registerWorld("ch15",function(root){
   const w=salW(), sd=salDay(), where=sd.where, day=w.day;
-  SAL.later=[];SAL.wood=null;SAL.fits=[];
+  SAL.later=[];SAL.wood=null;SAL.fits=[];SAL.fodder=null;SAL.horse=null;SAL.hall=null;
   BLAZE.fires.length=0;
   let G, spots={}, at=[0,42], face=Math.PI, nextAt=null, look0=0, pitch0=0.30, hall=null, bookAt=[40,32];
   const duty=function(id,label,x,z,data){
@@ -41435,43 +41564,80 @@ registerWorld("ch15",function(root){
     if(sunk)figReact(f,"sitSick",{instant:true});else SAL.fits.push({f:f,t:1+Math.random()*3});
     return f;};
   const clear=function(x,z){return Math.hypot(x,z+10)<100||(Math.abs(x-SAL_HALL[0])<34&&z<SAL_HALL[1]+36&&z>SAL_HALL[1]-40);};
-  /* the meeting-house inside, dressed for what this scene shows there */
+  /* the meeting-house inside, dressed for what this scene shows there. play-test, 28 Nov: the
+     same room, the same few men on the same benches, stood for four days in three places. Now
+     each use has its own light and fittings (salHall's o), its own people, and a full house
+     where the record has one. The whole room is one group, shown only for its shot (salSee):
+     it stood in view at the end of the village street and cost its draws every frame. The
+     seated and standing who never move are baked into ONE mesh; the afflicted stay live */
   const hallDress=function(kind){
-    salHall(root,G);
+    const hg=new THREE.Group();hg.visible=false;root.add(hg);SAL.hall=hg;
+    const O={good:{win:0xd2d8dc},nurse:{wall:0x806648,win:0xeae2c8},
+      touch:{wall:0xa48c66,floor:0x8a7454,win:0xf4ecd2,pulpit:true},
+      fast:{wall:0xb0a080,floor:0x806a4e,win:0xdfe2e2,pulpit:true,table:false,gallery:true}}[kind]||{};
+    const sh=salHall(hg,G,O), low=GFX.tier==="low";
     const X=function(dx){return SAL_HALL[0]+dx;}, Z=function(dz){return SAL_HALL[1]+dz;};
-    const bench=function(eq,dx,row){const bz=Z(-6+row*5);seated(eq,X(dx),bz-0.4,Math.PI);};
-    const bench2=function(eq,dx){seated(eq,X(dx),Z(-21),0);};
+    const crowd=new THREE.Group(), pulpitY=G(X(0),Z(-23.6))+3;
+    const put=function(f,x,z,yaw,y){f.position.set(x,y!=null?y:G(x,z),z);f.rotation.y=yaw;crowd.add(f);return f;};
+    const sit=function(eq,x,z,yaw,y){return put(midSit(buildFigure(eq,{lod:1})),x,z,yaw,y);};
+    const gown=[WOOL.russet,WOOL.grey,WOOL.woad,WOOL.frieze];
+    const wEq=function(i){return salLookEq({sex:"f",dress:"gown",hat:"coif",hair:"bun",face:["oval","long"][i%2],apron:i%3!==1,colors:{gown:gown[i%4],hat:0xd8d0bc}});};
+    const mEq=function(i,yr){return crowdEq(["gent","planter","hand"][i%3],i,yr||1692);};
+    /* a bench row (0 nearest the table) on one bank (-1 or 1), filled at the given places */
+    const row=function(bank,r,places,eqOf){places.forEach(function(p,i){sit(eqOf(i),X(bank*10+p),Z(-6+r*5)-0.4,Math.PI);});};
+    const live=function(look,x,z,yaw,sunk){
+      const f=englishWoman(false,look);f.position.set(x,G(x,z),z);f.rotation.y=yaw;hg.add(f);
+      if(sunk)figReact(f,"sitSick",{instant:true});else SAL.fits.push({f:f,t:1+Math.random()*3});return f;};
     if(kind==="good"||kind==="nurse"){
-      /* 1 March: Hathorne and Corwin at the table; Cheever writing; the accused standing; the
-         afflicted in the room (W i pp. 17-19). 24 March: Rebecca Nurse, old and hard of hearing */
-      bench2(personEq("hathorne",1692),-3);bench2(crowdEq("gent",930,1692),3);
-      presTable(root,G,X(10),Z(-12.5));workMan(root,kind==="good"?personEq("cheever",1692):crowdEq("gent",931,1692),X(10),Z(-14.9),0,"write");
-      if(kind==="good")woman("sarahgood@1692",X(0),Z(-11),Math.PI);
-      else woman("nurse@1692",X(0),Z(-11),Math.PI);
-      afflicted("abigail@1692",X(-6),Z(-9),Math.PI-0.5);afflicted("annputnam@1692",X(-9),Z(-7.5),Math.PI-0.3);
-      if(kind==="good")seated(salLookEq("bettyparris@1692"),X(-10),Z(-6.4),Math.PI);
-      [[-12,1,932],[-8,1,933],[8,1,934],[12,2,935],[-10,3,936],[10,3,937]].forEach(function(a){bench(crowdEq(a[2]%2?"planter":"gent",a[2],1692),a[0],a[1]);});
+      /* 1 March: Hathorne and Corwin at the table; Cheever writing; the accused standing, the
+         marshal by her; the afflicted in the room (W i pp. 17-19). Grey morning light, a thin house.
+         24 March: Rebecca Nurse, old and hard of hearing; the house full, men standing at the back
+         (Lawson was there that day); warmer light */
+      sit(personEq("hathorne",1692),X(-3),Z(-21),0);sit(crowdEq("gent",930,1692),X(3),Z(-21),0);
+      presTable(hg,G,X(10),Z(-12.5));workMan(hg,kind==="good"?personEq("cheever",1692):crowdEq("gent",931,1692),X(10),Z(-14.9),0,"write");
+      put(englishWoman(false,kind==="good"?"sarahgood@1692":"nurse@1692"),X(0),Z(-11),Math.PI);
+      live("abigail@1692",X(-6),Z(-9),Math.PI-0.5);live("annputnam@1692",X(-9),Z(-7.5),Math.PI-0.3);
+      if(kind==="good"){
+        put(buildFigure(crowdEq("hand",938,1692),{lod:1}),X(3),Z(-13.6),Math.PI*0.8);
+        sit(salLookEq("bettyparris@1692"),X(-10),Z(-6.4),Math.PI);
+        [[-12,1,932],[-8,1,933],[8,1,934],[12,2,935],[-10,3,936],[10,3,937]].forEach(function(a){
+          sit(crowdEq(a[2]%2?"planter":"gent",a[2],1692),X(a[0]),Z(-6+a[1]*5)-0.4,Math.PI);});
+      } else {
+        live({},X(6),Z(-9.4),Math.PI+0.4);
+        const P=low?[-3,3]:[-4.5,-1.5,1.5,4.5];
+        for(let r=1;r<5;r++){row(-1,r,P,function(i){return (i+r)%2?wEq(i+r):mEq(1100+r*8+i);});row(1,r,P,function(i){return mEq(1140+r*8+i);});}
+        for(let k=0;k<(low?3:6);k++)put(buildFigure(mEq(1180+k),{lod:1}),X(-12.5+k*5),Z(17.4),Math.PI);
+      }
+      hg.add(bakeFigure(crowd));
       return;
     }
     if(kind==="touch"){
-      /* Andover: Mr. Bernard after prayer; the afflicted in their fits; three of the accused,
-         blindfolded, their hands held out to them (the women's paper, Burr p. 375) */
-      stand(crowdEq("gent",940,1692),X(0),Z(-21),0);bench2(crowdEq("gent",941,1692),5);
+      /* Andover's meeting-house, newer boards, summer light: Mr. Bernard in the pulpit after
+         prayer; the justices at the table; the afflicted in their fits; the accused blindfolded,
+         their hands laid on the afflicted (the women's paper, Burr p. 375), one more waiting */
+      put(buildFigure(crowdEq("gent",940,1692),{lod:1}),X(0),Z(-23.6),0,pulpitY);
+      sit(crowdEq("gent",941,1692),X(5),Z(-21),0);sit(crowdEq("gent",946,1692),X(-5),Z(-21),0);
       /* review, 28 Nov: was Ann Putnam's look; the women's paper and Calef name none of the afflicted fetched to Andover (Burr pp. 372, 375) */
-      afflicted({},X(-4),Z(-10),Math.PI*0.9,true);afflicted({},X(4),Z(-10.5),Math.PI*1.1);
-      [[-4,-7],[0,-7.5],[4,-7.5]].forEach(function(a){const f=salReach(salBlind(englishWoman(false)));
-        f.position.set(X(a[0]),G(X(a[0]),Z(a[1])),Z(a[1]));f.rotation.y=Math.PI;root.add(bakeFigure(f));});
-      [[-12,2,942],[12,2,943],[-8,3,944],[8,3,945]].forEach(function(a){bench(crowdEq(a[2]%2?"planter":"hand",a[2],1692),a[0],a[1]);});
+      live({},X(-3.6),Z(-10.4),0,true);live({},X(3.6),Z(-10.6),0.15);
+      [[-3.6,-8.2,0.8],[3.6,-8.0,1.2],[0,-6.2,0]].forEach(function(a){const f=salBlind(englishWoman(false));
+        if(a[2])salReach(f,a[2]);put(f,X(a[0]),Z(a[1]),Math.PI);});
+      const P=low?[-3,3]:[-4.5,0,4.5];
+      for(let r=2;r<4;r++){row(-1,r,P,function(i){return (i+r)%2?wEq(i):mEq(1200+r*4+i);});row(1,r,P,function(i){return mEq(1220+r*4+i);});}
+      hg.add(bakeFigure(crowd));
       return;
     }
     if(kind==="fast"){
-      /* the South Meeting-House, 14 January 1697: the congregation; the minister reading; Sewall
-         standing in his place (Sewall i p. 445, told) */
-      stand(crowdEq("gent",950,1697),X(0),Z(-20.5),0);
-      stand(personEq("sewall",1697),X(9),Z(1.6),Math.PI);
-      [[-12,1,951],[-8,1,952],[-12,2,953],[-8,2,954],[12,2,955],[-12,3,956],[8,3,957],[12,3,958]].forEach(function(a,i){
-        if(i%3===2)seated(salLookEq({sex:"f",dress:"gown",hat:"coif",hair:"bun",face:"oval",apron:true,colors:{gown:[WOOL.russet,WOOL.grey,WOOL.woad][i%3],hat:0xd8d0bc}}),X(a[0]),Z(-6+a[1]*5)-0.4,Math.PI);
-        else bench(crowdEq(i%2?"planter":"gent",a[2],1697),a[0],a[1]);});
+      /* Boston's South Meeting-House, 14 January 1697, a fast day: the minister reading from the
+         pulpit; a full house, women on one side, men on the other, the galleries filled; Sewall
+         standing in his place while his bill is read (Sewall i p. 445, told) */
+      put(buildFigure(crowdEq("gent",950,1697),{lod:1}),X(0),Z(-23.6),0,pulpitY);
+      put(buildFigure(personEq("sewall",1697),{lod:1}),X(9),Z(1.6),Math.PI);
+      const P=low?[-3,3]:[-4.5,0,4.5];
+      for(let r=0;r<5;r++){row(-1,r,P,function(i){return wEq(r*3+i);});
+        row(1,r,r===2?[-4.5,4.5]:P,function(i){return mEq(1300+r*4+i,1697);});}
+      for(const sx of [-1,1])for(let k=0;k<(low?2:4);k++){const gz=Z(-12+k*7);
+        sit(sx<0?wEq(k+5):mEq(1330+k,1697),X(sx*(20-3.1+1.0-0.4)),gz,sx<0?Math.PI/2:-Math.PI/2,sh.deck);}
+      hg.add(bakeFigure(crowd));
       return;
     }
   };
@@ -41483,16 +41649,20 @@ registerWorld("ch15",function(root){
     G=captLand(root,"salvil",{trees:170,winter:true,clear:clear});
     leafHouse(root,G,0,-28,0,"eng");leafHouse(root,G,-44,-34,Math.PI/2,"bark");
     salCord(root,G,12,-19,8);
-    SAL.wood=workStack(root,12,-15,"wood",9);for(let i=0;i<3;i++)SAL.wood.drop();if(w.did.wood)for(let i=0;i<3;i++)SAL.wood.drop();solid(13,-15,3,1.3,LVL.MAIN,0);
-    const sled=workStack(root,24,-3,"wood",6);for(let i=0;i<6;i++)sled.drop();solid(25,-3,3,1.3,LVL.MAIN,0);
-    midLog(root,G,21,-9.6,0,2.4);workMan(root,personEq("johnindian",1692),21,-12,0,"chop");
-    workMan(root,personEq("tituba",1692),20,1,0,"carry",{from:[21,1],to:[5,-20],load:"wood",speed:1.9});
+    SAL.wood=salCordGrow(root,G,12,-15.4,6);if(w.did.wood)for(let i=0;i<3;i++)SAL.wood.drop();
+    salSled(root,G,24,-3);
+    /* play-test, 28 Nov: Tituba's way to the door crossed the spot the player stacks from, and
+       she walked through him in the shot; she now carries from the sled to the cord's far end,
+       and John Indian splits wood clear of her path */
+    midLog(root,G,28,-11.6,0,2.4);workMan(root,personEq("johnindian",1692),28,-14,0,"chop");
+    workMan(root,personEq("tituba",1692),21,-1,0,"carry",{from:[21,-1],to:[17.6,-16.4],load:"wood",speed:1.9});
     stand(crowdEq("gent",900,1692),-18,-10,0.9);
     addAnimal(root,G,"horse",-26,-8,0.4,{area:[-27,-6,3,2.5]});
     addAnimal(root,G,"dog",8,6,0.5,{way:[[8,6],[-8,10],[12,-6],[-4,-14]]});
     afflicted("abigail@1692",-7,-19.5,0.2);
-    seated(salLookEq("bettyparris@1692"),-3,-20,0.1);
-    duty("wood","The Minister’s Firewood",12,-8.6,{kind:"wood",verb:"Stack it",face:[12,-15],stand:[12,-10.4],cam:[[1,8,4],[12,2,-16]]});
+    /* Betty sat on nothing: a bench by the door */
+    salSeat(root,G,-3,-20.4,false,3.2);seated(salLookEq("bettyparris@1692"),-3,-20,0.1);
+    duty("wood","The Minister’s Firewood",12,-8.6,{kind:"wood",verb:"Stack it",face:[12,-15],stand:[12,-10.4],cam:[[2,6,-5],[12.5,2.4,-14]]});
     starveChest(root,G,-24,6.5);duty("sort0","What Each Adult Said",-24,10,{kind:"sort0",after:"wood",verb:"Sort it"});
     starveChest(root,G,24,6.5);duty("advice","The Ministers’ Advice",24,10,{kind:"advice",after:"sort0",verb:"Read it"});
     spots={parris:[-13,-15]};
@@ -41507,6 +41677,7 @@ registerWorld("ch15",function(root){
     leafHouse(root,G,-22,-26,0,"eng");leafChurch(root,G,26,-32,0,false);leafHouse(root,G,-52,-50,0.4,"bark");
     salRail(root,G,-36,-20,-7);
     [[-33,-3,0.3],[-28,-2.5,2.9],[-23,-3,-0.2]].forEach(function(h){addAnimal(root,G,"horse",h[0],h[1],h[2],{area:[-28,-2.5,6,1.8]});});
+    SAL.fodder=salFodder(root,G,[[-32,-5.2],[-24,-5.2],[-28,-5.4,"b"]],!!w.did.horses);
     workMan(root,crowdEq("hand",901,1692),-10,-14,0,"carry",{from:[-8,-15],to:[-16,-20],load:"cask",speed:2.1});
     midLog(root,G,-40,-16.6,0.4,2.4);workMan(root,crowdEq("hand",903,1692),-40,-19,0.4,"chop");
     stand(crowdEq("planter",902,1692),14,-18,Math.PI*0.9);
@@ -41526,8 +41697,10 @@ registerWorld("ch15",function(root){
     leafHouse(root,G,-46,-4,Math.PI/2,"eng");leafHouse(root,G,46,-6,-Math.PI/2,"eng");
     leafHouse(root,G,-38,-60,0.3,"eng");leafHouse(root,G,42,-60,-0.3,"bark");
     midLog(root,G,48,-42.6,0,2.4);workMan(root,crowdEq("hand",960,1692),48,-45,0,"chop");
-    {const f=englishWoman(false);f.position.set(30,G(30,-16),-16);root.add(f);workAdd(f,"carry",{from:[30,-16],to:[38,-8],load:"wood",speed:1.8});}
-    workMan(root,crowdEq("hand",961,1692),-22,-24,0.3,"carry",{from:[-22,-24],to:[-34,-14],load:"wood",speed:2.0});
+    /* play-test, 28 Nov: the woman's way crossed the Putnams' table, and the man's ended at
+       Hutchinson's signer; both now carry clear of the doors */
+    {const f=englishWoman(false);f.position.set(28,G(28,-19),-19);root.add(f);workAdd(f,"carry",{from:[28,-19],to:[24,-31],load:"wood",speed:1.8});}
+    workMan(root,crowdEq("hand",961,1692),-22,-24,0.3,"carry",{from:[-22,-24],to:[-37,-18],load:"wood",speed:2.0});
     /* at each door a table brought out, the householder signing at it: the paper goes from hand to hand */
     [[-35,-9,962],[35,-11,963],[-28,-51,964]].forEach(function(a){presTable(root,G,a[0],a[1]);workMan(root,crowdEq("planter",a[2],1692),a[0]+1.2,a[1]-2.4,0,"write");});
     duty("door0","Joseph Hutchinson’s Door",-35,-5,{kind:"door0",verb:"Take the paper",face:[-35,-9],stand:[-35,-5.9],cam:[[-22,7,3],[-37,2,-9]]});
@@ -41546,7 +41719,7 @@ registerWorld("ch15",function(root){
     salJail(root,G,-6,-30);
     leafHouse(root,G,-46,-30,Math.PI/2,"eng");leafHouse(root,G,48,-36,-Math.PI/2,"eng");leafHouse(root,G,-20,-62,0,"eng");leafHouse(root,G,26,-64,0,"bark");
     stand(crowdEq("planter",910,1692),-1,-21.5,Math.PI*0.95);
-    presTable(root,G,-12,-12);duty("mittimus","The Keeper’s Book",-12,-8,{kind:"mittimus",verb:"Write",face:[-12,-12],stand:[-12,-8.9],cam:[[0,7,0],[-12,2,-14]]});
+    presTable(root,G,-12,-12);duty("mittimus","The Keeper’s Book",-12,-8,{kind:"mittimus",verb:"Write",face:[-12,-12],stand:[-12,-8.9],cam:[[2,5,-1],[-12,2.6,-14]]});
     salSmithy(root,G,26,-16);workMan(root,crowdEq("hand",911,1692),26,-18.2,0,"hammer");
     duty("iron","The Smith’s Bench",30,-8,{kind:"iron",after:"mittimus",verb:"Tally it",face:[29.6,-14.4],stand:[30,-11.2],cam:[[16,7,0],[27,2,-15]]});
     workMan(root,crowdEq("hand",912,1692),-22,-14,0,"carry",{from:[-24,-12],to:[-16,-22],load:"wood",speed:2.0});
@@ -41572,12 +41745,12 @@ registerWorld("ch15",function(root){
     [13,15.6,18.2,20.8].forEach(function(x,i){seated(crowdEq(i%2?"planter":"hand",975+i,1692),x,-8.4,Math.PI);seated(crowdEq(i%2?"hand":"planter",979+i,1692),x,-3.4,Math.PI);});
     presTable(root,G,-12,-8);workMan(root,personEq("ssewall",1692),-12,-10.4,0,"write");
     woman("nurse@1692",0,-11,Math.PI);
-    afflicted("annputnam@1692",4.5,-6.5,Math.PI+0.5);afflicted("abigail@1692",7,-5,Math.PI+0.3);
+    afflicted("annputnam@1692",4.5,-6.5,Math.PI+0.5);afflicted({},7,-5,Math.PI+0.3);   /* lead, 28 Nov (review): no source read puts Abigail Williams at this trial */
     midBenches(root,G,0,8,2);
     [[-8,8,985],[8,8,986],[-8,13,987],[8,13,988]].forEach(function(a){seated(crowdEq(a[2]%2?"planter":"gent",a[2],1692),a[0],a[1]-0.4,Math.PI);});
-    duty("file","The Clerk’s Table",-12,-4,{kind:"file",verb:"File them",face:[-12,-8],stand:[-12,-4.9],cam:[[8,10,10],[-10,2,-10]]});
+    duty("file","The Clerk’s Table",-12,-4,{kind:"file",verb:"File them",face:[-12,-8],stand:[-12,-4.9],cam:[[9,10.5,13],[-9.5,2,-9.5]]});
     starveChest(root,G,8,16.5);duty("ret","The Ministers’ Return",8,20,{kind:"ret",after:"file",verb:"Lay it over"});
-    presTable(root,G,-16,10);duty("copy4","The Foreman’s Letter",-16,14,{kind:"copy4",after:"ret",verb:"Copy it",face:[-16,10],stand:[-16,13.1],cam:[[-4,7,18],[-17,2,8]]});
+    presTable(root,G,-16,10);duty("copy4","The Foreman’s Letter",-16,14,{kind:"copy4",after:"ret",verb:"Copy it",face:[-16,10],stand:[-16,13.1],cam:[[-24,7.5,19],[-14.5,2.4,9.5]]});
     spots={fisk:[13,2]};
     nextAt=[-4,19];starveChest(root,G,-4,15.5);
     bookAt=[20,16];
@@ -41591,8 +41764,9 @@ registerWorld("ch15",function(root){
     leafHouse(root,G,34,-30,-0.2,"eng");leafHouse(root,G,-56,-14,Math.PI/2,"bark");leafHouse(root,G,58,-60,-0.4,"bark");
     leafCorn(root,G,14,-66,9,5);leafCorn(root,G,46,-80,7,4);
     [[20,-62,0.2],[30,-70,-0.3],[52,-78,0.5]].forEach(function(a,i){workMan(root,crowdEq(i%2?"planter":"hand",990+i,1692),a[0],a[1],a[2],"hoe");});
-    {const f=englishWoman(false);f.position.set(40,G(40,-22),-22);root.add(f);workAdd(f,"carry",{from:[40,-22],to:[30,-40],load:"basket",speed:1.8});}
-    [[14,1,0.4],[22,3,2.8]].forEach(function(h){addAnimal(root,G,"horse",h[0],h[1],h[2],{area:[18,2,5,2.5]});});
+    /* play-test, 28 Nov: her way ran through the house at (34,-30); now from the corn to its door side */
+    {const f=englishWoman(false);f.position.set(20,G(20,-56),-56);root.add(f);workAdd(f,"carry",{from:[20,-56],to:[24,-28],load:"basket",speed:1.8});}
+    [[14,1,0.4],[22,3,2.8]].forEach(function(h,i){const a=addAnimal(root,G,"horse",h[0],h[1],h[2],{area:[18,2,5,2.5]});if(!i)SAL.horse=a;});
     duty("ride","The Horses",18,10,{kind:"ride",verb:"Ride out",face:[18,3],stand:[18,8.6],cam:[[32,7,18],[18,2,2]]});
     duty("touch","The Meeting-House",-24,-25,{kind:"touch",after:"ride",verb:"Go in"});
     starveChest(root,G,24,6.5);duty("sort5","The Confessions",24,10,{kind:"sort5",after:"touch",verb:"Sort them"});
@@ -41616,9 +41790,11 @@ registerWorld("ch15",function(root){
     presTable(root,G,9,-10);workMan(root,crowdEq("gent",920,1692),9,-12.4,0,"write");
     const pile=workStack(root,-13,-12,"wood",6);for(let i=0;i<4;i++)pile.drop();solid(-12,-12,3,1.3,LVL.MAIN,0);
     workMan(root,crowdEq("hand",921,1692),-15.5,6,0,"carry",{from:[-15.5,7],to:[-14.5,-9],load:"wood",speed:1.8});
-    seated(salLookEq("cloyce@1692"),10,6.6,-0.6);
-    seated(salLookEq({sex:"f",dress:"gown",hat:"coif",hair:"bun",face:"long",apron:true,colors:{gown:WOOL.frieze,hat:0xd8d0bc}}),13,9.6,-1.2);
-    duty("copy6","The Keeper’s Table",-8,-4,{kind:"copy6",verb:"Copy it",face:[-8,-8],stand:[-8,-4.9],cam:[[4,6.5,4],[-9,2,-9]]});
+    /* play-test, 28 Nov: the prisoners sat in the air over the straw; a bench along the wall */
+    salSeat(root,G,16.6,6.8,true,8);
+    seated(salLookEq("cloyce@1692"),16.2,4.4,-Math.PI/2);
+    seated(salLookEq({sex:"f",dress:"gown",hat:"coif",hair:"bun",face:"long",apron:true,colors:{gown:WOOL.frieze,hat:0xd8d0bc}}),16.2,9.2,-Math.PI/2);
+    duty("copy6","The Keeper’s Table",-8,-4,{kind:"copy6",verb:"Copy it",face:[-8,-8],stand:[-8,-4.9],cam:[[5,5,3],[-9,2.6,-9]]});
     starveChest(root,G,-6,8.5);duty("check","The Court’s Papers",-6,12,{kind:"check",after:"copy6",verb:"Search them"});
     starveChest(root,G,5,8.5);duty("count","The Counts",5,12,{kind:"count",after:"check",verb:"Read them"});
     spots={easty:[-11,-1]};
@@ -41631,7 +41807,8 @@ registerWorld("ch15",function(root){
        fast; the Treasurer's table, 1711. Porters and carters at work in the street */
     G=captLand(root,"salboston",{trees:120,winter:false,clear:clear});
     leafChurch(root,G,0,-36,0,false);
-    [[-46,-24,Math.PI/2],[46,-26,-Math.PI/2],[-30,-60,0],[30,-62,0],[-58,-50,0.3]].forEach(function(h){leafHouse(root,G,h[0],h[1],h[2],"eng");});
+    salBricks(root,G,[[-46,-24,1],[46,-26,-1],[30,-62,-1],[-64,-28,1]]);
+    [[-30,-60,0],[-58,-52,0.3]].forEach(function(h){leafHouse(root,G,h[0],h[1],h[2],"eng");});
     const casks=workStack(root,-40,-12,"cask",9);for(let i=0;i<5;i++)casks.drop();solid(-39,-12,3,1.3,LVL.MAIN,0);
     workMan(root,crowdEq("hand",995,1700),-28,-8,0,"carry",{from:[-26,-6],to:[-36,-12],load:"cask",speed:2.0});
     workMan(root,crowdEq("hand",996,1700),30,-14,0,"carry",{from:[34,-12],to:[24,-20],load:"board",speed:2.2});
@@ -41777,9 +41954,9 @@ CONTENT.ch15={
        q:"What should a museum label do with the counts?",
        o:["Give both, with their writers","Add the two of them together","Keep only the larger one","Keep only the earlier one"],a:0},
       /* Sewall i p. 364 (page-checked); Calef in Burr p. 366 */
-      {stim:"Giles Corey would not agree to be tried. He was pressed to death for refusing, 19 September 1692 (Sewall). Calef prints another day.",
-       q:"What should a historian write of the date?",
-       o:["Both, each with its writer","Only Sewall’s, a judge’s","Only Calef’s, the printed one","Neither, as they disagree"],a:0},
+      {stim:"Giles Corey would not agree to be tried. Sewall’s diary: pressed to death “Monday, Sept. 19, 1692”. Calef prints the 16th.",   /* lead, 28 Nov: the page check found the weekday fits (Sewall i p. 364) */
+       q:"What in Sewall’s entry can you check?",
+       o:["The weekday he gives","That he was a judge","That he wrote in Boston","That Calef was not there"],a:0},
       /* Calef in Burr p. 382 (page-checked: the court's answer as Calef reports it); Phips in Burr p. 201 */
       {stim:"January 1693: asked what the spectre evidence was worth, the court answered, as Calef reports it, “as much as of Chips in Wort”.",
        q:"What followed at the trials?",
@@ -44001,7 +44178,7 @@ updateInk();
    chased once per session; a failed or offline fetch does nothing at all; and the
    reload carries ?v= so it cannot be answered from the same cache that caused it.
    Existing query parameters are preserved, so ?admin survives an update. */
-const BUILD="20261128-1234";
+const BUILD="20261128-1259";
 (function(){
   try{
     if(!window.fetch||location.protocol==="file:")return;
