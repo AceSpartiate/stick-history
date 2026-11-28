@@ -1,8 +1,8 @@
-/* voice_drill.js - play Chapters I to XIV start to finish and write down every line
+/* voice_drill.js - play Chapters I to XV start to finish and write down every line
    the game speaks that has no recording (it would fall back to the browser's flat voice).
    Load the game over http (no save needed), then in the console:
 
-     window.DRILL_ONLY=['ch1'];   // optional: any of ch1..ch14
+     window.DRILL_ONLY=['ch1'];   // optional: any of ch1..ch15
      fetch('tools/voice_drill.js').then(r=>r.text()).then(eval)
 
    and read window.DRILL ({log, spoke, read, miss:[[text, world, how]], errs}) when log ends
@@ -116,6 +116,20 @@
     D.log.push('ch14 day '+w.day+' closed '+!!w.did.closed);
     await sleep(1500);await cont();await muster();await ending("ch14");
     D.log.push('ch14 done '+!!w.done+' board '+Object.keys(S.compare.cells).length+' sent '+Object.keys(S.compare.sent).length);}
+  /* Chapter XV: as XIV; its trays and copies are row sheets (opt() marks each row and presses
+     Done), two scenes end on the board's dated lines, every scene on the Evidence Book (cont
+     closes both). The book is read once at the start, empty, and once at the end, full */
+  async function ch15(){if(typeof salW!=='function')return;const act=actF("sal",salAct);delete S.works.ch15;S.compare={cells:{},sent:{}};beginWorld("ch15");await sleep(1500);await cont();const w=salW();
+    if(await act("book"))await cont();
+    for(let g=0;g<140&&!w.did.closed;g++){const need=salNeed();
+      if(!need){await talkAll();await cont();
+        for(const L of (SAL_LOOKS[w.day]||[]))if(await act("look_"+L[0]))await cont();
+        await next(act);continue;}
+      if(!await step(act,need,w.did))break;}
+    D.log.push('ch15 day '+w.day+' closed '+!!w.did.closed);
+    await sleep(1500);await cont();if(await act("book"))await cont();
+    await muster();await ending("ch15");
+    D.log.push('ch15 done '+!!w.done+' board '+Object.keys(S.compare.cells).length+' book '+Object.keys(w.book).length);}
   /* ==================== CHAPTERS I TO V ====================
      Older chapters have no need() function to follow, so each is played by hand from its own
      act functions: every person spoken to (wrong answers too), every document, sheet and
@@ -383,9 +397,9 @@
     D.log.push('ch5 done '+!!w.done);}
 
   const only=window.DRILL_ONLY;   /* e.g. ['ch9'] or ['ch1'] to play one chapter */
-  const all={ch1,ch2,ch3,ch4,ch5,ch6,ch7,ch8,ch9,ch10,ch11,ch12,ch13,ch14};
+  const all={ch1,ch2,ch3,ch4,ch5,ch6,ch7,ch8,ch9,ch10,ch11,ch12,ch13,ch14,ch15};
   (async()=>{if(!only||only.some(k=>/^ch[1-5]$/.test(k)))genFixed();
-    for(const f of (only?only.map(k=>all[k]):[ch1,ch2,ch3,ch4,ch5,ch6,ch7,ch8,ch9,ch10,ch11,ch12,ch13,ch14])){try{await f();}catch(e){D.log.push('ERR '+e+' '+(e.stack||'').split('\n')[1]);}}
+    for(const f of (only?only.map(k=>all[k]):[ch1,ch2,ch3,ch4,ch5,ch6,ch7,ch8,ch9,ch10,ch11,ch12,ch13,ch14,ch15])){try{await f();}catch(e){D.log.push('ERR '+e+' '+(e.stack||'').split('\n')[1]);}}
     if(bak)localStorage.setItem("stickhistory.save.v1",bak);else localStorage.removeItem("stickhistory.save.v1");
     D.log.push('ALL DONE');})();
   return 'drill started';

@@ -737,6 +737,8 @@
   .cmp th{background:rgba(120,90,40,.10)}
   .cmp th small,.cmp td small{display:block;color:#6a5836;font-size:.9em;margin-top:.2em}
   .cmp td.hi{background:rgba(214,182,96,.38)}
+  .cmp td .cmpThen{margin-top:.45em;padding-top:.35em;border-top:1px dashed rgba(90,58,26,.4)}
+  .cmp td .cmpThen b{margin-right:.3em}
   .cmp td.blank{color:#9a8a6a;text-align:center}
   .cmp td.not{font-style:italic;color:#5a4a3a}
   .cmp tr>th:first-child{position:sticky;left:0;background:#ece0c2;z-index:1;min-width:8em}
@@ -1416,6 +1418,7 @@ function applyBlob(d){
     if(S.works.ch11&&S.works.ch11.done)S.reached["ch12"]=true;
     if(S.works.ch12&&S.works.ch12.done)S.reached["ch13"]=true;
     if(S.works.ch13&&S.works.ch13.done)S.reached["ch14"]=true;
+    if(S.works.ch14&&S.works.ch14.done)S.reached["ch15"]=true;
     if(typeof AMBUSH!=="undefined")AMBUSH.done=!!d.ambushDone;
     SAVED_WORLD=d.world||"ch1";
     return true;
@@ -3418,7 +3421,66 @@ const PEOPLE_LOOK={
   /* CLASS: the Georgia trustees' secretary, London, 1741, not named in the record. A clerk's
      good cloth and a writing case. Imagined */
   trusteesec:{face:"round",hair:"long",hairColor:HAIR.grey,beard:"none",hat:"broad",dress:"merchant",mood:"mild",eqx:{accessory:"acc_satchel"},
-    colors:{torso:WOOL.grey,breech:WOOL.frieze,stock:WOOL.grey,hat:0x2a2622}}
+    colors:{torso:WOOL.grey,breech:WOOL.frieze,stock:WOOL.grey,hat:0x2a2622}},
+  /* ---- Salem, 1692 (Chapter XV). No likeness of anyone here was read; all are dressed by class
+     for 1692 (coats for men of standing, gowns, coifs and aprons for women) and labelled imagined.
+     Ages only where the record gives them: Betty Parris nine, Abigail Williams eleven or twelve,
+     Ann Putnam twelve (Hale; Lawson); Rebecca Nurse and Martha Corey old women ---- */
+  /* CLASS: the village minister (1.5): dark cloth, a white band, a broad hat. Imagined */
+  parris:{face:"long",hair:"long",hairColor:HAIR.dark,beard:"none",hat:"broad",dress:"merchant",cloak:true,mood:"stern",
+    colors:{torso:0x2a2628,breech:0x2a2628,stock:0x4a4038,cloak:0x262428,hat:0x1a1818}},
+  /* CLASS: "Titibe an Indian Woman Servant" (the complaint, W i pp. 41-42). No description survives;
+     where she came from the records do not say and historians disagree, so nothing in the figure
+     settles it: a servant's russet gown, apron and coif (1.7), a skin tone from the shared middle
+     range. Imagined. Drawn, never voiced: her recorded words are on cards */
+  tituba:{sex:"f",face:"oval",hair:"bun",hairColor:HAIR.black,skin:0x8a5c3c,hat:"coif",dress:"gown",apron:true,mood:"plain",
+    colors:{gown:WOOL.russet,hat:0xd8d0bc}},
+  /* CLASS: "John Indian" in the court papers (W i p. 41), her husband (Hale). No description;
+     a labourer's shirt and cap. Imagined. Drawn, never voiced */
+  johnindian:{face:"square",hair:"short",hairColor:HAIR.black,beard:"none",skin:0x7a5236,hat:"cap",dress:"shirt",mood:"plain",
+    colors:{torso:WOOL.canvas,breech:WOOL.russet,stock:WOOL.grey,hat:WOOL.russet}},
+  /* DESCRIBED, her age only: "a Daughter of Nine" (Hale in Burr p. 413). A child's plain gown */
+  bettyparris:{sex:"f",age:"child",face:"round",hair:"bun",hairColor:0x6a4a2c,hat:"coif",dress:"gown",apron:true,mood:"plain",
+    colors:{gown:WOOL.grey,hat:0xd8d0bc}},
+  /* DESCRIBED, her age only: "about 12 years of age" (Lawson), "about Eleven" (Hale) */
+  abigail:{sex:"f",age:"boy",face:"oval",hair:"bun",hairColor:0x4a3424,hat:"coif",dress:"gown",apron:true,mood:"plain",
+    colors:{gown:WOOL.madder,hat:0xd8d0bc}},
+  /* DESCRIBED, her age only: one of "three Girls from 9 to 12" (Lawson); twelve (record) */
+  annputnam:{sex:"f",age:"boy",face:"long",hair:"bun",hairColor:0x5a3e28,hat:"coif",dress:"gown",apron:true,mood:"plain",
+    colors:{gown:WOOL.woad,hat:0xd8d0bc}},
+  /* CLASS: a magistrate and merchant of Salem: a good dark coat, a broad hat. Imagined */
+  hathorne:{face:"long",hair:"long",hairColor:HAIR.brown,beard:"none",hat:"broad",dress:"merchant",cloak:true,mood:"stern",
+    colors:{torso:0x2e2a2e,breech:0x2e2a2e,stock:WOOL.grey,cloak:0x262428,hat:0x1a1818}},
+  /* CLASS: Ezekiel Cheever, who wrote Sarah Good's examination (W i p. 19). A clerk's plain coat
+     and a writing case. Imagined */
+  cheever:{face:"oval",hair:"short",hairColor:HAIR.sandy,beard:"none",hat:"broad",dress:"merchant",mood:"mild",eqx:{accessory:"acc_satchel"},
+    colors:{torso:WOOL.grey,breech:WOOL.russet,stock:WOOL.grey,hat:0x2e2a24}},
+  /* CLASS: "the wife of Wm Good of Salem Village Labourer" (W i p. 20): a labouring woman's
+     frieze gown, apron and coif. Imagined */
+  sarahgood:{sex:"f",face:"long",hair:"bun",hairColor:0x3e2c1e,hat:"coif",dress:"gown",apron:true,mood:"plain",
+    colors:{gown:WOOL.frieze,hat:0xd8d0bc}},
+  /* DESCRIBED: an old woman, "something hard of hearing" (her declaration, Burr p. 359); a church
+     member's grey gown. Imagined otherwise */
+  nurse:{sex:"f",age:"old",face:"round",hair:"bun",hairColor:0xb8b0a4,hat:"coif",dress:"gown",mood:"plain",
+    colors:{gown:WOOL.grey,hat:0xe0dace}},
+  /* CLASS: the jury's foreman (Calef in Burr p. 358): a farmer's plain coat. Imagined */
+  fisk:{face:"square",hair:"short",hairColor:HAIR.brown,beard:"none",hat:"broad",dress:"merchant",mood:"weary",
+    colors:{torso:WOOL.russet,breech:WOOL.grey,stock:WOOL.grey,hat:0x2a2622}},
+  /* CLASS: "the Wife of Isaac Easty" of Topsfield (the mittimus); Rebecca Nurse's sister. No age
+     is given in the record read. A plain russet gown and coif. Imagined */
+  easty:{sex:"f",face:"oval",hair:"bun",hairColor:0x6a5a4c,hat:"coif",dress:"gown",mood:"plain",
+    colors:{gown:WOOL.russet,hat:0xe0dace}},
+  /* CLASS: Sarah Cloyce, the sisters' sister, in prison (Calef in Burr p. 368). Imagined. Never voiced */
+  cloyce:{sex:"f",face:"long",hair:"bun",hairColor:0x5a4a3c,hat:"coif",dress:"gown",mood:"plain",
+    colors:{gown:WOOL.grey,hat:0xe0dace}},
+  /* CLASS: a judge, a Boston merchant: a good dark coat and cloak. Imagined */
+  sewall:{face:"round",hair:"long",hairColor:HAIR.brown,beard:"none",hat:"broad",dress:"merchant",cloak:true,mood:"mild",
+    colors:{torso:0x2e2a2e,breech:0x2e2a2e,stock:WOOL.grey,cloak:0x2a2628,hat:0x1a1818}},
+  /* CLASS: Stephen Sewall, the court's clerk ("Step: Sewall. Clerc.", W i p. 17), and in 1711 the
+     man who paid out the money (W ii pp. 219-221). His kinship to the judge is not stated in
+     anything read, so nothing here says it. A clerk's coat and writing case. Imagined */
+  ssewall:{face:"oval",hair:"long",hairColor:HAIR.dark,beard:"none",hat:"broad",dress:"merchant",mood:"mild",eqx:{accessory:"acc_satchel"},
+    colors:{torso:WOOL.tawny,breech:WOOL.grey,stock:WOOL.grey,hat:0x2a2622}}
 };
 /* THE ELEVEN of 1644 (O'Callaghan, Laws pp. 36-37), each by the name the grant gives him. No record
    describes any of them (look book 1.12): each is "Imagined. No record describes what the eleven
@@ -10144,7 +10206,7 @@ function animate(){
   /* play-test, 27 Nov: Chapter VI's ships, the boat from the falls, the rats and its night sky
      are driven by updatePres, which this branch never called - so "Captain Newport set sail"
      played over a ship riding at anchor, and the boat from the falls never came in */
-  if(CS.active){updateFx(dt);updateFalling(dt);updateDrill(dt);updateHang(dt);updateSounding(dt);updatePres(dt);updateStarve(dt);updateLeaf(dt);updatePrice(dt);updateSky(dt);updatePly(dt);updateBay(dt);updateMid(dt);updateSou(dt);updateWork(dt);updateAnimals(dt);updateShadows();updateCutscene(dt);updateCsTalk(dt);updateReacts(dt);renderer.render(scene,cam);return;}   /* animals, 27 Nov: they go on moving under a cutscene */
+  if(CS.active){updateFx(dt);updateFalling(dt);updateDrill(dt);updateHang(dt);updateSounding(dt);updatePres(dt);updateStarve(dt);updateLeaf(dt);updatePrice(dt);updateSky(dt);updatePly(dt);updateBay(dt);updateMid(dt);updateSou(dt);updateSal(dt);updateWork(dt);updateAnimals(dt);updateShadows();updateCutscene(dt);updateCsTalk(dt);updateReacts(dt);renderer.render(scene,cam);return;}   /* animals, 27 Nov: they go on moving under a cutscene */
   if(CAMLOCK.on){
     updateFx(dt);updateFlog(dt);updateShadows();updateReacts(dt);
     cam.position.lerp(CAMLOCK.pos,Math.min(1,dt*3.5));
@@ -10163,7 +10225,7 @@ function animate(){
     player.position.y=WORLD.ground(player.position.x,player.position.z)+JUMP.y;
   if(AMBUSH.on||DUSK.on){updateAmbush(dt);updateArrows(dt);}
   else if(FORT.on){updateFort(dt);updateArrows(dt);}
-  updateSick(dt);updateCapt(dt);updatePres(dt);updateStarve(dt);updateLeaf(dt);updatePrice(dt);updateSky(dt);updatePly(dt);updateBay(dt);updateMid(dt);updateSou(dt);updateWork(dt);
+  updateSick(dt);updateCapt(dt);updatePres(dt);updateStarve(dt);updateLeaf(dt);updatePrice(dt);updateSky(dt);updatePly(dt);updateBay(dt);updateMid(dt);updateSou(dt);updateSal(dt);updateWork(dt);
   if(LESSON.on){
     updateFx(dt);updateLesson(dt);updateShadows();updateReacts(dt);
     renderer.render(scene,cam);return;
@@ -10350,6 +10412,7 @@ function animate(){
         :best.action==="bay"?((best.data&&best.data.verb)||"Go to it")
         :best.action==="mid"?((best.data&&best.data.verb)||"Go to it")
         :best.action==="sou"?((best.data&&best.data.verb)||"Go to it")
+        :best.action==="sal"?((best.data&&best.data.verb)||"Go to it")
         /* Named explicitly rather than inherited. A new action with no verb used
            to fall through to "Read the papers", which hid the mistake; now it
            reads "Use" and is obviously unfinished. */
@@ -10946,6 +11009,7 @@ function doInteract(){
   else if(a==="bay"){bayAct(activeSpot.data);}
   else if(a==="mid"){midAct(activeSpot.data);}
   else if(a==="sou"){souAct(activeSpot.data);}
+  else if(a==="sal"){salAct(activeSpot.data);}
   else if(a==="reck"){
     if(chapterReady())openReckoning();
     else toast("The scrivener will not sit with you yet. Still to ask: "+reckMissing().join("; ")+".");}
@@ -12471,9 +12535,9 @@ const MUSIC_FILES={
   sickness:"assets/music/sickness.ogg", president:"assets/music/president.ogg",
   starving:"assets/music/starving.ogg", tobacco:"assets/music/tobacco.ogg"};
 const MUSIC_BY_WORLD={ch1:"voyage", ch2:"fort", comfort:"fort", archers:"fort", james:"fort", ch3:"fort",
-  ch4:"sickness", ch5:"sickness", ch6:"president", ch7:"starving", ch8:"tobacco", ch9:"tobacco", ch10:"sickness", ch11:"voyage", ch12:"president", ch13:"fort", ch14:"tobacco"};
+  ch4:"sickness", ch5:"sickness", ch6:"president", ch7:"starving", ch8:"tobacco", ch9:"tobacco", ch10:"sickness", ch11:"voyage", ch12:"president", ch13:"fort", ch14:"tobacco", ch15:"president"};
 /* places with no music (see above) - the `where` of a chapter's day */
-const MUSIC_SILENT={kecoughtan:true, york:true, orapakes:true, dig:true, pointcomfort:true, pace:true, patuxet:true, march:true, pavonia:true, desk:true};   /* pointcomfort: Chapter IX, the Africans' arrival - documents only, quiet; pace: Chapter X, the night before 22 March 1622 */
+const MUSIC_SILENT={kecoughtan:true, york:true, orapakes:true, dig:true, pointcomfort:true, pace:true, patuxet:true, march:true, pavonia:true, desk:true, prison:true};   /* pointcomfort: Chapter IX, the Africans' arrival - documents only, quiet; pace: Chapter X, the night before 22 March 1622 */
 const MUSIC_VOL=0.32, MUSIC_DUCK=0.2, MUSIC_FADE=2.4;
 const MUSIC_CAN=VO_CAN;
 const MUSIC={live:false, decks:[], i:0, cur:null, duck:-1, master:null};
@@ -12490,6 +12554,7 @@ function musicWhere(w){
     if(w==="ch12")return bayDay().where;
     if(w==="ch13")return midDay().where;
     if(w==="ch14")return souDay().where;
+    if(w==="ch15")return salDay().where;
   }catch(e){}
   return null;
 }
@@ -15426,7 +15491,7 @@ function openPause(){$("mPause").classList.add("on");setPaused(true);renderObjec
   /* play-test, 27 Nov: the comparison board is Chapter XIII's; before it, the button opened a
      board of later chapters' quotations in Chapter I */
   const cs=S.compare&&S.compare.cells;
-  $("pauseBoard").style.display=(CURRENT_WORLD==="ch13"||CURRENT_WORLD==="ch14"||(S.reached&&(S.reached.ch13||S.reached.ch14))||(cs&&Object.keys(cs).length))?"":"none";
+  $("pauseBoard").style.display=(CURRENT_WORLD==="ch13"||CURRENT_WORLD==="ch14"||CURRENT_WORLD==="ch15"||(S.reached&&(S.reached.ch13||S.reached.ch14||S.reached.ch15))||(cs&&Object.keys(cs).length))?"":"none";
 }
 $("pauseResume").onclick=function(){$("mPause").classList.remove("on");setPaused(false);};
 $("pauseVoices").onclick=function(){
@@ -15593,7 +15658,7 @@ function openIntro(worldId){
   $("introDate").textContent=c.d;
   $("introBody").textContent=c.intro?c.intro():"";
   $("introObj").textContent=c.obj?c.obj():"";
-  $("btnEnter").textContent=(worldId==="ch1")?"Step Aboard":(worldId==="ch3")?"Step Ashore":(worldId==="ch4")?"Into the Fort":(worldId==="ch5")?"To the Barge":(worldId==="ch6")?"Back to the Fort":(worldId==="ch7")?"Into the Winter":(worldId==="ch8")?"To the Fort":(worldId==="ch9")?"To Jamestown":(worldId==="ch10")?"To James City":(worldId==="ch11")?"To Southampton":(worldId==="ch12")?"To England":(worldId==="ch13")?"To Amsterdam":(worldId==="ch14")?"To Maryland":"Into the Boats";
+  $("btnEnter").textContent=(worldId==="ch1")?"Step Aboard":(worldId==="ch3")?"Step Ashore":(worldId==="ch4")?"Into the Fort":(worldId==="ch5")?"To the Barge":(worldId==="ch6")?"Back to the Fort":(worldId==="ch7")?"Into the Winter":(worldId==="ch8")?"To the Fort":(worldId==="ch9")?"To Jamestown":(worldId==="ch10")?"To James City":(worldId==="ch11")?"To Southampton":(worldId==="ch12")?"To England":(worldId==="ch13")?"To Amsterdam":(worldId==="ch14")?"To Maryland":(worldId==="ch15")?"To Salem Village":"Into the Boats";
   show("intro");
 }
 function beginWorld(worldId){
@@ -15774,7 +15839,7 @@ const CONDITIONS={weather:0,fouling:0,supply:0};
    not evidenced: the ship's hold is still air, and every outdoor scene here is an
    open shore in April with wind coming off the water. */
 /* ch4: the summer of 1607 was a drought (Stahle et al. 1998) - the driest air the game has */
-const WEATHER={ch1:0, ch2:0.12, comfort:0.12, archers:0.10, james:0.10, ch3:0.10, ch4:0.04, ch5:0.30, ch6:0.10, ch7:0.22, ch8:0.10, ch9:0.10, ch10:0.10, ch11:0.10, ch12:0.10, ch13:0.10, ch14:0.10};   /* ch5: a wet winter on the rivers */
+const WEATHER={ch1:0, ch2:0.12, comfort:0.12, archers:0.10, james:0.10, ch3:0.10, ch4:0.04, ch5:0.30, ch6:0.10, ch7:0.22, ch8:0.10, ch9:0.10, ch10:0.10, ch11:0.10, ch12:0.10, ch13:0.10, ch14:0.10, ch15:0};   /* ch5: a wet winter on the rivers */
 function armState(arm){
   return {
     /* a match above 0.7 takes no penalty at all - good play is rewarded in
@@ -20645,7 +20710,7 @@ function crowdLook(kind,i,yr){
                 back in jacks and morions, half of them in buff coats (a plausible guess: the
                 look book finds no buff coat in the record before the 1620s).
    Nobody all in black: black is money, office or the pulpit. */
-const FIG_YEAR={ch1:1607,ch2:1607,ch3:1607,ch4:1607,ch5:1608,ch6:1608,ch7:1609,ch8:1613,ch9:1619,ch10:1622,ch11:1621,ch12:1634,ch13:1660,ch14:1700};
+const FIG_YEAR={ch1:1607,ch2:1607,ch3:1607,ch4:1607,ch5:1608,ch6:1608,ch7:1609,ch8:1613,ch9:1619,ch10:1622,ch11:1621,ch12:1634,ch13:1660,ch14:1700,ch15:1692};
 function figYear(){
   try{const c=CURRENT_WORLD?chapterOf(CURRENT_WORLD):null;return (c&&FIG_YEAR[c.world])||1607;}
   catch(e){return 1607;}
@@ -25267,13 +25332,24 @@ const SCENE_LOOK={
     lk("spring",{top:0x3d74a6,hor:0xccd4c8,sunC:0xfff2d8,sun:0.90,elev:58,clouds:4}),               /* Yamacraw Bluff in May */
     lk("winter",{top:0x7e90a0,hor:0xc8ccc8,sun:0.72,sunC:0xf0eee6,elev:30,clouds:2}),               /* Savannah in December */
     lk("autumn",{top:0x4f7898,hor:0xcec6b0,sunC:0xf6e0c0,sun:0.80,elev:34,clouds:3})                /* Savannah, October 1739 */
+  ],
+  /* XV. No Infallible Proof, February 1692 to December 1711 (SAL_DAYS) */
+  ch15:[
+    lk("winter",{top:0x8894a0,hor:0xccd0d0,near:150,far:700,sun:0.62,sunC:0xf0eee6,elev:24,hemi:0.62,clouds:2}),   /* the parsonage in February: flat, cold */
+    lk("winter",{top:0x868e94,hor:0xc4c8c8,near:150,far:700,sun:0.58,sunC:0xeeece6,elev:26,hemi:0.60,clouds:3}),   /* 1 March: overcast */
+    lk("winter",{top:0x7e90a0,hor:0xc8ccc8,sun:0.70,sunC:0xf0eee6,elev:32,clouds:2}),                              /* late March: clear and cold */
+    lk("spring",{top:0x4a7aa4,hor:0xcad2ce,sunC:0xf8f0e0,sun:0.84,elev:48,clouds:3}),                              /* the jail in April and May */
+    lk("grey",{top:0x7d8890,hor:0xc2c4bc,hemi:0.70,sun:0.62,sunC:0xf2e8d8,elev:30,exp:1.02}),                      /* the court room: window light */
+    lk("summer",{top:0x3d74a6,hor:0xc8d2c8,sunC:0xfff0d0,elev:60,clouds:4}),                                       /* Andover in summer */
+    lk("grey",{top:0x5e6670,hor:0x9a9c98,hemi:0.46,sun:0.44,sunC:0xd8c8a8,elev:22,exp:0.96,vig:1}),                /* the prison: dim */
+    lk("autumn",{top:0x50789a,hor:0xccc4ae,sunC:0xf4dcb8,sun:0.80,elev:34,clouds:3})                               /* Boston in autumn */
   ]
 };
 /* which day of its chapter a world is showing - the same index each *_DAYS table uses */
 const LOOK_DAY={ch4:function(){return sickW().day;},ch5:function(){return captW().day;},
   ch6:function(){return presW().day;},ch7:function(){return starveW().day;},
   ch8:function(){return leafW().day;},ch9:function(){return priceW().day;},
-  ch10:function(){return skyW().day;},ch11:function(){return plyW().day;},ch12:function(){return bayW().day;},ch13:function(){return midW().day;},ch14:function(){return souW().day;}};
+  ch10:function(){return skyW().day;},ch11:function(){return plyW().day;},ch12:function(){return bayW().day;},ch13:function(){return midW().day;},ch14:function(){return souW().day;},ch15:function(){return salW().day;}};
 function lookDay(w){const f=LOOK_DAY[w];try{return f?(f()|0):0;}catch(e){return 0;}}
 function sceneLook(){
   const w=CURRENT_WORLD;
@@ -37973,7 +38049,11 @@ function compareState(){
   if(!S.compare.sent)S.compare.sent={};
   return S.compare;
 }
-function compareHas(key){const c=COMPARE_CELLS[key];return !!(c&&(c.fixed||compareState().cells[key]));}
+/* Chapter XV: a cell may carry dated lines, `then:[{when,q,who,there,res,alt}]`, keyed "col.row@when"
+   and drawn under the cell's own line with its year. A dated line is never fixed: it shows once filled */
+function compareCell(key){const i=key.indexOf("@");if(i<0)return COMPARE_CELLS[key];
+  const b=COMPARE_CELLS[key.slice(0,i)], w=key.slice(i+1);return (b&&b.then||[]).filter(function(t){return t.when===w;})[0]||null;}
+function compareHas(key){const c=compareCell(key);return !!(c&&(c.fixed||compareState().cells[key]));}
 function compareRow(id){return COMPARE_ROWS.filter(function(r){return r.id===id;})[0];}
 function compareCol(id){return COMPARE_COLS.filter(function(c){return c.id===id;})[0];}
 function compareTag(c){return c.who+", "+c.when+". "+c.there+".";}
@@ -37996,7 +38076,11 @@ function compareTable(hi){
   COMPARE_ROWS.forEach(function(r){
     h+="<tr data-row=\""+r.id+"\"><th"+(H.length?" class=\"noRead\"":"")+">"+r.t+"</th>"+cols.map(function(c){
       const k=c.id+"."+r.id, cell=COMPARE_CELLS[k];
-      if(cell&&compareHas(k))return "<td data-k=\""+k+"\""+(H.indexOf(k)>=0?" class=\"hi\"":(H.length?" class=\"noRead\"":""))+">“"+cell.q+"”<small>"+compareTag(cell)+"</small></td>";
+      if(cell&&compareHas(k)){
+        const th=(cell.then||[]).filter(function(t){return compareHas(k+"@"+t.when);});
+        const hi=H.indexOf(k)>=0||th.some(function(t){return H.indexOf(k+"@"+t.when)>=0;});
+        return "<td data-k=\""+k+"\""+(hi?" class=\"hi\"":(H.length?" class=\"noRead\"":""))+">“"+cell.q+"”<small>"+compareTag(cell)+"</small>"+
+          th.map(function(t){return "<div class=\"cmpThen\"><b>"+t.when+"</b> “"+t.q+"”<small>"+compareTag(t)+"</small></div>";}).join("")+"</td>";}
       return "<td class=\"blank noRead\">"+(cell?"…":"")+"</td>";}).join("")+"</tr>";});
   h+="<tr><th"+(H.length?" class=\"noRead\"":"")+">"+COMPARE_NOT.t+"</th><td class=\"not"+(H.length?" noRead":"")+"\" colspan=\""+cols.length+"\">"+COMPARE_NOT.b+"</td></tr></table></div>";
   return h;
@@ -38021,13 +38105,13 @@ function closeBoard(){
 /* the evidence for one cell: three quoted lines, one right */
 function compareFill(key,after){
   if(compareHas(key)){if(after)after();return;}
-  const c=COMPARE_CELLS[key], parts=key.split("."), col=compareCol(parts[0]), row=compareRow(parts[1]);
+  const c=compareCell(key), parts=key.split("."), col=compareCol(parts[0]), row=compareRow(parts[1].split("@")[0]);
   /* play-test, 27 Nov: the right line carried its writer's full title ("Pieter Schaghen, to the
      States General") and the wrong ones a short "(Wassenaer, 1626)": the longest button was the
      answer. Now all three read (name, year); and a wrong pick says so, not just the row's name */
   const yr=(String(c.when).match(/1[0-9]{3}/)||[""])[0];
   const opts=[["“"+c.q+"” ("+String(c.who).split(",")[0]+(yr?", "+yr:"")+")",null]].concat(c.alt||[]);
-  sickSheet(col.t+" · the comparison board",row.t,
+  sickSheet(col.t+" · the comparison board",row.t+(c.fixed||key.indexOf("@")<0?"":" · "+c.when),
     "<p>Which line answers this for "+col.t+"?</p>",
     shuffle(opts.map(function(o,i){return {t:o[0],fn:function(){
       compareState().cells[key]=i===0?1:2;S.ink+=4;updateInk();saveGame();
@@ -40425,6 +40509,1275 @@ CONTENT.ch14={
   targets:collectInsights(SOU_NPCS), unlocks:[]
 };
 
+
+/* ==================== CHAPTER XV: NO INFALLIBLE PROOF ====================
+   Salem, 1692 (closing card 1711): the parsonage and its firewood, Ingersoll's and the first
+   examinations, the neighbours' paper for Rebecca Nurse, the jail and the smith's iron bill,
+   the court and the ministers' Return of 15 June, Andover's touch test and its confessions,
+   Mary Easty's petition from the prison, and the reckoning in Boston, from Phips's letter to
+   the Treasurer's warrant of 17 December 1711. Design: notes docs/CH15-DESIGN.md. Every fact
+   and quotation is in docs/CH15-RECORD.md; its "Page check, 28 November 2026" overrides any
+   quotation it corrects, and a line it did not verify is used only if it is a Burr line (Burr
+   matched the page everywhere the check looked). So: Ingersoll's "To 43d Cakes 6 qts Cider";
+   the Return's item VI in its corrected words; Corey's "did not thinke" as Putnam and
+   Cheever's report; "Chips in Wort" as the court's answer as Calef reports it; Isaac Little's
+   line as the county's account; Tituba's two printings; Corey 19 September (Sewall) and 16
+   (Calef); no "witch's mark" in quotation marks. Woodward, Sewall, Upham and Cases lines that
+   the check did not see (Ingersoll's other charges, the firewood entry, Sewall's bow, Mather's
+   "exterminated") are told in our words, never in quotation marks.
+
+   WHAT THE CHAPTER IS ABOUT. "What counts as evidence?", with "and who decided?" on every
+   scene's card. The evidence tray sorts what was offered into kinds; the Evidence Book
+   (S.works.ch15.book) keeps each scene's kinds with the verdict the record gives them.
+   The comparison board takes two dated 1692 lines in the Massachusetts Bay column, under the
+   old ones (COMPARE_CELLS[...].then): "Who was free?" after scene 3, "Who governed?" after 4.
+
+   CONTENT. No gallows, cart, ladder or crowd at an execution, and the game never goes to the
+   place of execution; the hangings and Giles Corey's death are text, dated and sourced. Fetters
+   lie on the smith's bench and in the bill, never on a person. In our voice: "the accused",
+   "the accusers", "prisoners", "the afflicted" in quotation marks; never "the witches". The
+   fits are shown as Lawson and Hale describe them: a figure bent, or sunk down; never comic.
+
+   DEPARTURES FROM THE DESIGN, and why:
+   - People asked speak only recorded words, so each beat's replies are that person's own lines
+     (Hathorne and Sewall have two lines each that the check verified, so two choices). Rebecca
+     Nurse is drawn and her words are on cards: her verified lines are two, both used there.
+   - Scene 7's ledger enters the warrant's two printed columns (£309 1s and £269 11s), not its
+     twenty-one sums: the record gives only the columns, the total and three of the entries.
+   - Scene 2's door-to-door paper goes to three doors, the only signers the record names
+     (Joseph Hutchinson, Sr.; "several Putnams"; Nathaniel Putnam's own paper).
+   - The meeting-house interior (scenes 1, 2, 5 and the fast in 7) is one shell, built away
+     from the village and seen in the duty's shot, so each village keeps its own exterior. */
+
+/* ---- THE SCENES ---- */
+const SAL_DAYS=[
+  {where:"parsonage",date:"February 1692 — Salem Village, the minister’s house",need:["wood","sort0","advice"],next:"Go On"},
+  {where:"ordinary",date:"1 to 7 March 1692 — Ingersoll’s and the meeting-house",need:["horses","account","copy1"],next:"Go On"},
+  {where:"village",date:"12 to 24 March 1692 — Salem Village",need:["door0","door1","door2","hear","sort2"],next:"Go On"},
+  {where:"jail",date:"11 April to 31 May 1692 — the jail at Salem",need:["mittimus","iron","tally"],next:"The Comparison Board"},
+  {where:"court",date:"2 June to 19 July 1692 — the court at Salem",need:["file","ret","copy4"],next:"The Comparison Board"},
+  {where:"andover",date:"July to September 1692 — Andover",need:["ride","touch","sort5"],next:"Go On"},
+  {where:"prison",date:"September and October 1692 — Salem prison",need:["copy6","check","count"],next:"Go On"},
+  {where:"boston",date:"October 1692 to 17 December 1711 — Boston",need:["stop","fast","ledger","names"],next:"The Evidence Book"}];
+const SAL_DUTY={
+  wood:"Stack the minister’s firewood",sort0:"Sort what each adult said",advice:"Read the ministers’ advice",
+  horses:"Tend the magistrates’ horses",account:"Enter Ingersoll’s account",copy1:"Copy the examination",
+  door0:"Take the paper to Joseph Hutchinson",door1:"Take the paper to the Putnams",door2:"Take the paper to Nathaniel Putnam",
+  hear:"Hear Rebecca Nurse’s examination",sort2:"Sort the testimony",
+  mittimus:"Enter the mittimus",iron:"Tally the smith’s iron bill",tally:"Read the tally",
+  file:"File the evidence against Bridget Bishop",ret:"Lay the ministers’ Return over it",copy4:"Copy Thomas Fisk’s letter",
+  ride:"Ride for the afflicted",touch:"Watch the touch",sort5:"Sort the confessions",
+  copy6:"Make the fair copy",check:"Check the court’s papers",count:"Read the counts",
+  stop:"Read the governor’s letter",fast:"Go to the fast",ledger:"Enter the warrant",names:"Compare the names"};
+function salW(){
+  S.works=S.works||{};
+  if(!S.works.ch15)S.works.ch15={day:0,did:{},board:{},marks:{},book:{},done:false};
+  const w=S.works.ch15;
+  if(!w.marks)w.marks={};if(!w.book)w.book={};if(!w.board)w.board={};
+  return w;
+}
+function salDay(){return SAL_DAYS[Math.min(salW().day,SAL_DAYS.length-1)];}
+function salNeed(){const w=salW(), sd=salDay();for(const k of sd.need)if(!w.did[k])return k;return null;}
+const SAL={later:[],t:0,wood:null,fits:[]};
+/* the meeting-house shell, seen in the shots of scenes 1, 2, 5 and 7; away from every village */
+const SAL_HALL=[0,-262];
+
+/* ---- THE PEOPLE ---- (only those whose own words survive in the record read) */
+const SAL_PEOPLE=[
+  {id:"parris",name:"Samuel Parris",voice:"male",role:"minister of Salem Village",eq:personEq("parris",1692)},
+  {id:"hathorne",name:"John Hathorne",voice:"male",role:"a magistrate",eq:personEq("hathorne",1692)},
+  {id:"fisk",name:"Thomas Fisk",voice:"male",role:"foreman of the jury",eq:personEq("fisk",1692)},
+  {id:"easty",name:"Mary Easty",voice:"female",role:"a prisoner, condemned",eq:personEq("easty",1692)},
+  {id:"sewall",name:"Samuel Sewall",voice:"male",role:"a judge of the court",eq:personEq("sewall",1697)}];
+function salPerson(id){return SAL_PEOPLE.filter(function(p){return p.id===id;})[0];}
+
+/* ---- THE FIVE WHO ARE ASKED ---- each line is the person's own, as the record has it */
+const SAL_NPCS=[
+  {id:"parris",name:"Samuel Parris",voice:"male",role:"minister of Salem Village",at:0,eq:personEq("parris",1692),
+   /* his church book, 25-27 March 1692, in Burr p. 342 n. 4 (page-checked) */
+   done:"“since which Apparitions have been plenty.”",
+   beats:[
+    {npc:"“It never broke forth to any considerable Light, until diabolical Means was used, by the making of a cake by my Indian Man.”",
+     choices:[
+      {t:"On whose directions?",wise:true,ink:8,
+       reply:"“who had his Directions from this our Sister Mary Sibly.”",
+       insight:{g:"known",b:"Diabolical Means",s:"Parris’s church book, March 1692: the cake was made by “my Indian Man”, on directions from Mary Sibley, an English church member. He does not name Tituba."}},
+      {t:"And after the cake?",fair:true,ink:3,
+       reply:"“since which Apparitions have been plenty.”"},
+      {t:"So Tituba made it.",wise:false,
+       reply:"“by the making of a cake by my Indian Man.”"}]}]},
+  {id:"hathorne",name:"John Hathorne",voice:"male",role:"a magistrate",at:1,eq:personEq("hathorne",1692),
+   /* W i pp. 18, 84 (both page-checked) */
+   done:"“why doe you not tell us the truth.”",
+   beats:[
+    {npc:"“Sarah Good do you not see now what you have done, why doe you not tell us the truth.”",
+     choices:[
+      {t:"And when a church member is named by an apparition?",wise:true,ink:8,
+       reply:"“What uncertainty there may be in apparitions I know not yet this with me strikes hard upon you.”",
+       insight:{g:"known",b:"Uncertainty in Apparitions",s:"Salem Village, March 1692: Hathorne’s questions take the act for granted. To Rebecca Nurse he named the doubt about apparitions, and set it aside in one breath."}},
+      {t:"So you asked her whether she did it.",wise:false,
+       reply:"“Sarah Good do you not see now what you have done.”"}]}]},
+  {id:"fisk",name:"Thomas Fisk",voice:"male",role:"foreman of the jury",at:4,eq:personEq("fisk",1692),
+   /* his letter of 4 July 1692, Calef in Burr pp. 358-359 */
+   done:"“these words were to me a principal Evidence against her.”",
+   beats:[
+    {npc:"“When the Verdict not Guilty was, the honoured Court was pleased to object against it.”",
+     choices:[
+      {t:"What changed your mind?",wise:true,ink:8,
+       reply:"“she being then at the Bar, but made no reply, nor interpretation of them; whereupon these words were to me a principal Evidence against her.”",
+       insight:{g:"known",b:"A Principal Evidence",s:"Salem, July 1692: the jury found Rebecca Nurse not guilty; the court objected; the jury found her guilty. She was hard of hearing, she wrote, and had not heard."}},
+      {t:"Were her words clear to you?",fair:true,ink:3,
+       reply:"“I could not tell how to take her words, as an Evidence against her, till she had a further opportunity to put her Sense upon them.”"},
+      {t:"So the jury decided alone.",wise:false,
+       reply:"“When the Verdict not Guilty was, the honoured Court was pleased to object against it.”"}]}]},
+  {id:"easty",name:"Mary Easty",voice:"female",role:"a prisoner, condemned",at:6,eq:personEq("easty",1692),
+   /* her petition, Calef in Burr p. 368 */
+   done:"“we cannot confess.”",
+   beats:[
+    {npc:"“I Petition to your Honours not for my own Life, for I know I must die, and my appointed time is set.”",
+     choices:[
+      {t:"Then what do you ask?",wise:true,ink:8,
+       reply:"“that your Honours would be pleased to Examine some of those confessing Witches, I being confident there are several of them have belyed themselves and others.”",
+       insight:{g:"known",b:"Examine the Confessors",s:"Salem prison, September 1692: condemned, Mary Easty asked the judges to test the confessors, not to spare her. The record read shows no one did."}},
+      {t:"Why not confess, as they did?",fair:true,ink:3,
+       reply:"“They say, my self and others have made a league with the Devil, we cannot confess.”"},
+      {t:"So you ask for your life.",wise:false,
+       reply:"“not for my own Life, for I know I must die.”"}]}]},
+  {id:"sewall",name:"Samuel Sewall",voice:"male",role:"a judge of the court",at:7,eq:personEq("sewall",1697),
+   /* Sewall i pp. 358, 445 (both page-checked) */
+   done:"“Asking pardon of men.”",
+   beats:[
+    {npc:"“’twas awfull to see how the afflicted persons were agitated.”",
+     choices:[
+      {t:"And five years later, at the fast?",wise:true,ink:8,
+       reply:"“Desires to take the Blame and shame of it, Asking pardon of men.”",
+       insight:{g:"known",b:"The Blame and Shame",s:"Boston, 14 January 1697: Sewall stood while his bill was read at the fast. He is the only judge known, from these sources, to have apologised."}},
+      {t:"So no judge ever said sorry.",wise:false,
+       reply:"“Desires to take the Blame and shame of it.”"}]}]}];
+function salSpeaker(id){
+  const day=salW().day;
+  for(const n of SAL_NPCS)if(n.id===id&&n.at===day)return n;
+  return null;
+}
+
+/* ---- THE RECORD THAT OPENS EACH SCENE ---- each asks the chapter's question */
+const SAL_OPEN=[
+  /* Upham (the firewood entry, his modernised text: told, not quoted); Hale in Burr p. 413 */
+  {t:"Salem Village",b:"<p>October 1691: Samuel Parris, the village minister, asked his church for firewood, his church book says. By February his household is afflicted.</p><p>What counted as evidence, and who decided?</p>"},
+  /* Whitmore, Capital Laws §2; W i pp. 41-42 */
+  {t:"Ingersoll’s",b:"<p>Witchcraft had been a capital crime here since 1641. On 29 February four village men swore a complaint. You work at Nathaniel Ingersoll’s house.</p><p>What counted as evidence, and who decided?</p>"},
+  /* Calef in Burr p. 343; Burr p. 359 */
+  {t:"Church Members",b:"<p>March 1692: two church members are accused, Martha Corey and Rebecca Nurse, an old woman, hard of hearing. Her neighbours write a paper for her.</p><p>What counted as evidence, and who decided?</p>"},
+  /* Calef in Burr p. 355; Mather in Burr p. 220 */
+  {t:"The Jail",b:"<p>April 1692. The jail fills. In these papers “the black Man” means the Devil; “he resembles an Indian”, Mather wrote. It never means Africans.</p><p>What counted as evidence, and who decided?</p>"},
+  /* Calef in Burr pp. 348, 381 n. */
+  {t:"The Court",b:"<p class=\"note\">Hangings and a body search: in documents, none shown.</p><p>May 1692: Governor Phips, come with a new charter, commissions a court. You work for its clerk, Stephen Sewall.</p><p>What counted as evidence, and who decided?</p>"},
+  /* Calef in Burr pp. 371-372 */
+  {t:"Andover",b:"<p>Summer 1692. Joseph Ballard of Andover, his wife ill, sends to Salem Village for the afflicted. You go as his man.</p><p>What counted as evidence, and who decided?</p>"},
+  /* Calef in Burr pp. 366-368 */
+  {t:"The Prison",b:"<p class=\"note\">Hangings and a man pressed to death: in documents, none shown.</p><p>September 1692. Mary Easty, condemned, writes to the judges. You make the fair copy.</p><p>What counted as evidence, and who decided?</p>"},
+  /* Phips in Burr p. 197 */
+  {t:"Boston",b:"<p>October 1692. The governor stops the court. What the province said afterwards took nineteen years.</p><p>What counted as evidence, and who decided?</p>"}];
+
+/* ---- THINGS TO LOOK AT ---- [id, label, x, z, title, body] per scene */
+const SAL_LOOKS=[
+  /* Hale in Burr pp. 413-414; Calef in Burr p. 342; Parris in Burr p. 342 n.; W i pp. 41-42 */
+  [["cake","Three Accounts of a Cake",-34,24,"Who made the cake?",
+     priceCard("John Hale, who was there","1697","the Indian man and his wife, “without the knowledge of their Master or Mistress”, “had made a Cake, and baked it, to find out the Witch”")+
+     priceCard("Robert Calef, who was not","1700","“Mr. Parris's Indian Man and Woman made a Cake of Rye Meal … and Baked it in the Ashes, and as is said, gave it to the Dog”")+
+     priceCard("Samuel Parris, in his church book","March 1692","“by my Indian Man, who had his Directions from this our Sister Mary Sibly”")+"<p>Three writers. They disagree on who.</p>"],
+   ["tituba","Tituba",34,24,"What the records call her",
+     leafCard("The complaint of 29 February","1692","“Titibe an Indian Woman Servant of mr. Saml Parris”")+
+     leafCard("John Hale, who questioned her","written 1697","She said “her Mistress in her own Country was a Witch”, and that she herself was not.")+"<p>Where she came from, the records do not say. Historians disagree.</p>"]],
+  /* W i p. 45; Drake iii p. 188 (both page-checked); Hale in Burr p. 415; Calef in Burr p. 343 */
+  [["printings","Two Printings",-34,24,"Tituba’s words, twice",
+     priceCard("Woodward’s printing","1864","“they lay all upon me and they tell me if I will not hurt the children they will hurt me”")+
+     priceCard("Drake’s printing, from a fuller copy","1866","“They tould me if I would nott goe and hurt them they would doe soe to mee.”")+"<p>Two versions of one examination. Which would you quote, and why?</p>"],
+   ["believed","Why She Was Believed",34,24,"Two accounts of a confession",
+     priceCard("John Hale, who was there","written 1697","“the success of Tituba's confession encouraged those in Authority to examine others that were suspected”")+
+     priceCard("Robert Calef, reporting her later account","1700","“her Master did beat her and otherways abuse her, to make her confess”")+"<p>Calef was not there; this is her account as he heard it.</p>"]],
+  /* W i p. 58 (page-checked; Putnam and Cheever's report); Lawson in Burr p. 156 */
+  [["corey","Martha Corey",-34,24,"Doubt, and scorn",
+     leafCard("Edward Putnam and Ezekiel Cheever, reporting her","March 1692","“shee told us that shee did not thinke that there were any witches”")+
+     "<p>In the same report she called the first three accused idle and slothful. Lawson wrote that she called the afflicted “poor, distracted Children”.</p>"]],
+  /* Calef in Burr pp. 347, 355; W i p. 145 (page-checked) */
+  [["prayer","The Lord’s Prayer",-34,24,"A prayer said wrong",
+     leafCard("Robert Calef","1700","An accused woman said “Deliver us from all Evil”. “This was lookt upon as if she Prayed against what she was now justly under.”")],
+   ["bishop","Bridget Bishop",34,24,"19 April 1692",
+     leafCard("Her examination","19 April 1692","“I am innocent I know nothing of it. I am no witch I know not what a witch is.”")],
+   ["cane","The Spectre Struck At",-40,6,"Swords and sticks",
+     leafCard("Robert Calef","1700","When the accusers told of a spectre on the table, “The People about would strike with Swords, or sticks at those places. One Justice broke his Cane at this Exercise.”")]],
+  /* Calef in Burr pp. 357-358 */
+  [["knife","The Broken Knife",-20,14,"Caught, and kept",
+     leafCard("Robert Calef","1700","A witness said the prisoner had stabbed her; a young man showed he had broken that knife himself “yesterday”. She “was bidden by the Court not to tell lyes”.")+"<p>She went on giving evidence, Calef wrote.</p>"]],
+  /* Calef in Burr pp. 362-363, 367, 374 */
+  [["wardwell","Samuel Wardwell",-34,24,"Confessed, then denied",
+     leafCard("Robert Calef","1700","Wardwell, “having formerly confessed himself Guilty, and after denied it, was soon brought upon his Tryal”.")+"<p>No one who held to a confession was executed, Calef wrote. Wardwell was hanged on 22 September.</p>"],
+   ["proctor","Proctor’s Letter",34,24,"From Salem prison, 23 July",
+     leafCard("John Proctor, to five Boston ministers","23 July 1692","“Here are five Persons who have lately confessed themselves to be Witches, and do accuse some of us … which we know to be Lies.”")]],
+  /* Calef in Burr p. 370 */
+  [["seized","The Sheriff",8,-8,"Goods and cattle",
+     leafCard("Robert Calef","1700","Of Edward Bishop, 7 October: “Mr. Corwin the Sheriff, came and Seiz'd his Goods, and Cattle”.")]],
+  /* Calef in Burr p. 388 (page-checked); Upham ii p. 510 (page-checked) */
+  [["jurors","The Jurors’ Paper",-34,24,"Twelve signatures",
+     leafCard("Twelve jurors, Thomas Fisk foreman","undated, printed by Calef","“we would none of us do such things again on such grounds for the whole World.”")],
+   ["putnam","Ann Putnam, 1706",34,24,"Read to her church",
+     leafCard("Ann Putnam’s confession, as Upham prints it","25 August 1706","“and that it was a great delusion of Satan that deceived me in that sad time”")+"<p>She had been an accuser at twelve.</p>"]]];
+const SAL_LOOK_AFTER={cake:"wood",tituba:"sort0",printings:"horses",believed:"account",corey:"door0",
+  prayer:"mittimus",bishop:"mittimus",cane:"iron",knife:"file",wardwell:"ride",proctor:"touch",seized:"copy6",jurors:"stop",putnam:"fast"};
+
+/* ---- THE EVIDENCE TRAY ---- each row: the line, its kind (k), and the fixed line said if it is
+   marked otherwise. Every line is fixed, so each can be recorded */
+const SAL_KINDS0=["Opinion","Observation","Test"];
+const SAL_TRAY0=[
+  /* Hale in Burr pp. 413-414; Calef in Burr p. 342 */
+  {t:"“one Physitian gave his opinion, that they were under an Evil Hand” (Hale)",k:0,why:"Opinion: a physician’s judgment, as Hale reports it. “This the Neighbours quickly took up.”"},
+  {t:"“getting into Holes, and creeping under Chairs and Stools” (Calef)",k:1,why:"Observation: what people in the house saw the children do, as Calef heard it."},
+  {t:"A cake of rye meal and the children’s water, “Baked … in the Ashes” and given to the dog (Calef)",k:2,why:"Test: made “as a means to Discover Witchcraft”, Calef wrote."},
+  {t:"The ministers “concluded they were preternatural, and feared the hand of Satan was in them” (Hale)",k:0,why:"Opinion: the ministers’ judgment. They advised waiting, and prayer."},
+  {t:"“wracked and tormented so as might move an heart of stone” (Hale, of the children)",k:1,why:"Observation: Hale was there, and describes what he saw."}];
+const SAL_KINDS2=["Character","Spectre","A mark"];
+const SAL_TRAY2=[
+  /* Upham ii p. 272 (page-checked); Lawson in Burr pp. 154-156 */
+  {t:"“we never had any cause or grounds to suspect her” (the neighbours’ paper, for Nurse)",k:0,why:"Character: neighbours who had known her for many years."},
+  {t:"“Look where Goodw. C sits on the Beam suckling her Yellow bird betwixt her fingers” (Abigail Williams, as Lawson heard)",k:1,why:"Spectre: a shape only the afflicted could see."},
+  {t:"When Corey bit her lip, the afflicted “produced the Marks” on their arms (Lawson)",k:2,why:"A mark: the body offered as proof, in the room."},
+  {t:"“She was a Gospel Woman: which Title she called her self by” (Lawson)",k:0,why:"Character: her own claim, as a church member."}];
+const SAL_KINDS4=["Spectre","Look/touch","Confessor","Quarrel","Object","Search"];
+/* Mather in Burr pp. 223-229; Calef in Burr p. 356 */
+const SAL_TRAY4=[
+  {t:"“the Shape of the Prisoner did oftentimes very grievously pinch them” (Mather)",k:0,why:"Spectre: the afflicted’s testimony of her shape."},
+  {t:"“upon the Touch of her Hand upon them, when they lay in their Swoons, they would immediately Revive” (Mather)",k:1,why:"Look and touch: fits that changed at her touch."},
+  {t:"Deliverance Hobbs “affirmed, that this Bishop was at a General Meeting of the Witches” (Mather)",k:2,why:"Confessor: one who had confessed, naming her."},
+  {t:"Samuel Gray’s testimony of “about fourteen years ago” (Mather)",k:3,why:"Old quarrel: Gray later called it “wholly groundless”, Calef wrote."},
+  {t:"In her old cellar wall, “several Poppets, made up of Rags and Hogs Brussels” (the Blys, in Mather)",k:4,why:"Object: things found by the men taking down the wall."},
+  {t:"A search of her body; at a second search “there was no such thing to be seen” (Mather)",k:5,why:"Search: the first finding, gone at the second."}];
+/* the Return, item VI (Cases, 1693, Postscript; page-checked and corrected) laid over the same pile */
+const SAL_RET_KEYS=["Not enough","Not named"];
+const SAL_RET=[
+  {t:"The spectre: her shape pinching them",k:0,why:"Item VI: more is needed “than barely the Accused Persons being Represented by a Spectre”."},
+  {t:"The look and touch: revived at her touch",k:0,why:"Item VI: not “an Infallible Evidence of Guilt”."},
+  {t:"The confessor: Deliverance Hobbs",k:1,why:"Item VI does not name a confessor’s word."},
+  {t:"The old quarrel: Samuel Gray",k:1,why:"Item VI does not name old quarrels."},
+  {t:"The object: poppets in the wall",k:1,why:"Item VI does not name things found."},
+  {t:"The search of her body",k:1,why:"Item VI does not name the search."}];
+const SAL_KINDS5=["The afflicted","Examiners","Family"];
+/* the Andover women's paper, Calef in Burr pp. 374-375; Calef pp. 375-376; Brattle p. 171 */
+const SAL_TRAY5=[
+  {t:"“we were blindfolded, and our hands were laid upon the afflicted persons”",k:1,why:"The examiners: Brattle called the touch “this method of the Justices”."},
+  {t:"“they said they were well, and that we were guilty of afflicting of them”",k:0,why:"The afflicted, in their fits, named the women."},
+  {t:"“our nearest and dearest Relations … out of tender love and pitty perswaded us to confess”",k:2,why:"Family: “apprehending that there was no other way to save our lives”."},
+  {t:"“no other than what was suggested to us by some Gentlemen”",k:1,why:"The examiners: the confession was “suggested”, the women wrote."},
+  {t:"Examinations “many hours together … till the accused were wearied out” (Calef)",k:1,why:"The examiners, by Calef’s account: long standing, and want of sleep."}];
+/* the hanged (Calef in Burr pp. 356-367) against the act of 1711's twenty-two (W ii p. 218, page-checked) */
+const SAL_NAME_KEYS=["Named","Left out"];
+const SAL_HANGED=[
+  {t:"Bridget Bishop · 10 June",k:1,why:"Bridget Bishop is not among the act’s twenty-two."},
+  {t:"Sarah Good · 19 July",k:0,why:"Named in the act: “Good”."},
+  {t:"Rebecca Nurse · 19 July",k:0,why:"Named in the act: “Nurse”."},
+  {t:"Susanna Martin · 19 July",k:1,why:"Susanna Martin is not among the act’s twenty-two."},
+  {t:"Elizabeth How · 19 July",k:0,why:"Named in the act: “How”."},
+  {t:"Sarah Wildes · 19 July",k:0,why:"Named in the act: “Wild”."},
+  {t:"George Burroughs · 19 August",k:0,why:"Named in the act: “Borroughs”."},
+  {t:"John Willard · 19 August",k:0,why:"Named in the act: “Willard”."},
+  {t:"John Proctor · 19 August",k:0,why:"Named in the act: “Procter”."},
+  {t:"Martha Carrier · 19 August",k:0,why:"Named in the act: “Carrier”."},
+  {t:"George Jacobs · 19 August",k:0,why:"Named in the act: “Jacob”."},
+  {t:"Martha Cory · 22 September",k:0,why:"Named in the act: “Martha Core”."},
+  {t:"Mary Easty · 22 September",k:0,why:"Named in the act: “Easty”."},
+  {t:"Alice Parker · 22 September",k:1,why:"Alice Parker is not among the act’s twenty-two."},
+  {t:"Ann Pudeator · 22 September",k:1,why:"Ann Pudeator is not among the act’s twenty-two."},
+  {t:"Margaret Scott · 22 September",k:1,why:"Margaret Scott is not among the act’s twenty-two."},
+  {t:"Wilmot Redd · 22 September",k:1,why:"Wilmot Redd is not among the act’s twenty-two."},
+  {t:"Samuel Wardwell · 22 September",k:0,why:"Named in the act: “Wardell”."},
+  {t:"Mary Parker · 22 September",k:0,why:"Named in the act: “Parker”."}];
+
+/* ---- THE COPY ---- a line as written, beside a tidier one; a slip is a correction */
+const SAL_COPY1=[
+  /* W i p. 18 (page-checked) */
+  {t:"Hathorne’s question",a:"(H) Sarah Good do you not see now what you have done",b:"(H) Sarah Good, have you done anything?",why:"Cheever wrote the question as asked: it takes the act for granted."},
+  {t:"Good’s answer",a:"(g) I doe not hurt them. I scorn it.",b:"(g) I do not hurt them. I scorn it.",why:"Copy the spelling as written: “doe”. A copy is not a correction."},
+  {t:"Good’s last word",a:"(g) what doe I know you bring others here and now you charge me with it",b:"(g) What do I know? You bring others here, and now you charge me with it.",why:"No stops in the original. Punctuation added is a reading, not a copy."}];
+const SAL_COPY4=[
+  /* Calef in Burr pp. 358-359 */
+  {t:"The verdict",a:"When the Verdict not Guilty was, the honoured Court was pleased to object against it",b:"When we found her not guilty, the court objected",why:"Fisk’s own words, word order and all. A summary is not a copy."},
+  {t:"Her words",a:"I could not tell how to take her words, as an Evidence against her",b:"I knew at once that her words proved her guilty",why:"He wrote that he could not tell. A tidier line changes his meaning."},
+  {t:"His reason",a:"these words were to me a principal Evidence against her",b:"these words were the only evidence against her",why:"“A principal Evidence”: chief, not only. One word changes the case."}];
+const SAL_COPY6=[
+  /* Calef in Burr p. 368 */
+  {t:"Her plea",a:"I Petition to your Honours not for my own Life, for I know I must die",b:"I petition your Honours for my life, that I may not die",why:"She asked “not for my own Life”. A careless copy reverses her plea."},
+  {t:"Her hope",a:"that no more Innocent Blood be shed",b:"that no more blood be shed",why:"“Innocent” is her argument. Leave it out and the plea changes."},
+  {t:"Her request",a:"Examine some of those confessing Witches",b:"Examine some of those witches",why:"“Confessing”: she asked for the confessors to be tested."}];
+
+/* ---- THE EVIDENCE BOOK ---- each scene's kinds, with the verdict the record gives them */
+const SAL_BOOK_HEAD=["February 1692 · the parsonage","March 1692 · the first examinations","March 1692 · Corey and Nurse",
+  "April and May 1692 · the jail","June and July 1692 · the court","Summer 1692 · Andover","Autumn 1692 · the prison","1692 to 1711 · Boston"];
+const SAL_BOOK=[
+  ["Opinion: a physician’s “Evil Hand”. Accepted: the neighbours “concluded they were bewitched” (Hale).",
+   "Observation: the fits, seen in the house. The ministers “feared the hand of Satan” (Hale).",
+   "Test: a cake baked to find the witch. Doubted: Parris called it “diabolical Means”."],
+  ["A look: the afflicted fell into fits when the accused looked at them. Accepted by the magistrates (Cheever’s record).",
+   "Confession: Tituba’s. Believed: “the success of Tituba's confession encouraged those in Authority” (Hale)."],
+  ["Character: neighbours signed for Rebecca Nurse. Not enough: she was held for trial (Calef).",
+   "Spectre: a yellow bird on the beam. Doubted, then set aside: “What uncertainty there may be in apparitions I know not”."],
+  ["A complaint: enough to jail. “About a Hundred” were in prison by the end of May (Calef).",
+   "Hearsay: “the Man told her so”. Accepted: Alden was held fifteen weeks (his narrative)."],
+  ["Spectre: not enough alone, the ministers advised, “than barely the Accused Persons being Represented by a Spectre”.",
+   "Look and touch: “no infallible proof of guilt”, in Calef’s summary of the Return.",
+   "Things found, old quarrels, a search: all used against Bridget Bishop (Mather)."],
+  ["Confession: believed, and it saved lives. The Andover women: “they knew it, and we knew it”.",
+   "The touch: “a superstitious method”, Brattle wrote in October. The justices used it at Andover."],
+  ["A petition: Easty asked the judges to “Examine some of those confessing Witches”. The record read shows no one did.",
+   "The jury: Giles Corey refused it, “they having cleared none upon Tryal” (Calef)."],
+  ["Spectre: “as much as of Chips in Wort”, the court’s answer, as Calef reports it. Three of those tried were found guilty.",
+   "The convictions: “null and void”, the act of 1711 said. Six of the hanged were not named in it."]];
+function salBookDay(d){return "<h4>"+SAL_BOOK_HEAD[d]+"</h4>"+SAL_BOOK[d].map(function(l){return "<p>"+l+"</p>";}).join("");}
+function salBookHTML(){
+  const w=salW();let h="";
+  for(let d=0;d<SAL_BOOK.length;d++)if(w.book[d])h+=salBookDay(d);
+  return h||"<p>Nothing is entered yet. Each scene’s kinds of evidence are entered when the scene is done.</p>";
+}
+
+/* ---- THE BOARD: TWO DATED LINES IN THE BAY'S COLUMN ---- (design, "The comparison board") */
+COMPARE_CELLS["bay.free"].then=[
+  /* Calef in Burr p. 347 (the mittimus of 22 April); W i pp. 41-42; Calef p. 343 */
+  {when:"1692",q:"Mary Black, a Negro of Lieutenant Nathaniel Putmans of Salem-Village",who:"A mittimus of 22 April, as Calef printed it",there:"A court’s order",
+   res:"1692: Tituba, “an Indian Woman Servant”, and Mary Black, enslaved in a Putnam household, were jailed. Prisoners paid their own fees.",
+   alt:[["“There shall never be any bond slaverie” (the Body of Liberties, 1641)","The Bay’s law of fifty years before, not who was jailed in 1692."],
+        ["“She said, the Man told her so” (Alden, 1692)","How a complaint worked, not who was free."]]}];
+COMPARE_CELLS["bay.gov"].then=[
+  /* Phips in Burr p. 196; Calef in Burr pp. 348, 373 */
+  {when:"1692",q:"prevailed with mee to give a Commission of Oyer and Terminer",who:"Sir William Phips, the royal governor",there:"Writing to London",
+   res:"1692: the old charter gone, a royal governor came with a new one, and his commission made the court.",
+   alt:[["“noe man shalbe admitted to the freedome of this body polliticke, but such as are members of some of the churches” (1631)","The Bay’s rule under the old charter, sixty years before."],
+        ["“Desires to take the Blame and shame of it” (Sewall, 1697)","A judge’s apology, not who governed."]]}];
+/* which dated line each scene writes on its way out, and the board's line for it */
+const SAL_BOARD={3:"bay.free@1692",4:"bay.gov@1692"};
+const SAL_BOARD_HINT={3:"Massachusetts Bay, 1692: who was free? The new line stands under the old one.",
+  4:"Massachusetts Bay, 1692: who governed? The new line stands under the old one."};
+
+function salDone(id){
+  const w=salW();
+  if(!w.did[id]){w.did[id]=true;S.ink+=6;updateInk();checkpoint("ch15-"+id);}
+  for(let i=interactables.length-1;i>=0;i--){
+    const it=interactables[i];
+    if(it.action==="sal"&&it.data&&it.data.kind===id){if(it.el)it.el.style.display="none";interactables.splice(i,1);}
+  }
+  for(let i=SAL.later.length-1;i>=0;i--)if(SAL.later[i].data.after===id){
+    const it=SAL.later[i], el=document.createElement("div");el.className="lbl";
+    el.innerHTML="<b>"+it.label+"</b><i></i>";$("labels").appendChild(el);it.el=el;
+    interactables.push(it);SAL.later.splice(i,1);}
+  const nx=interactables.filter(function(it){return it.id==="next";})[0];
+  if(nx)nx.data.verb=salNeed()?"Not yet":"Go on";
+  updateGuide();
+}
+function salQuiz(kick,title,body,opts,id,after){
+  sickSheet(kick,title,body,shuffle(opts.map(function(o){return {t:o[0],fn:function(){
+    salDone(id);
+    if(o===opts[0])fortResult(o[1],o[2],["+6 Ink"],after||null);
+    else{result(false,o[1],"",["+6 Ink"],after||null);$("resBody").innerHTML=o[2];}}};})));
+}
+/* a sheet of rows, each marked with one of `keys`; marks kept in w.marks[id] */
+function salRows(kick,title,intro,rows,keys,id,done){
+  const w=salW();
+  w.marks[id]=(w.marks[id]&&w.marks[id].length===rows.length)?w.marks[id]:rows.map(function(){return null;});
+  let h=intro;
+  rows.forEach(function(r,i){
+    h+="<div class=\"captRow\"><span>"+r.t+"</span> <div class=\"captBtns\">"+keys.map(function(v,k){
+      return "<button class=\"btn small\" data-sl=\""+i+"\" data-v=\""+k+"\">"+v+"</button>";}).join(" ")+" <b class=\"captMark\" id=\"sl"+i+"\"></b></div></div>";});
+  sickSheet(kick,title,h,[{t:"Done",fn:function(){
+    const m=w.marks[id];
+    if(m.some(function(x){return x==null;})){toast("Mark every row first.");setTimeout(function(){salRows(kick,title,intro,rows,keys,id,done);},50);return;}
+    done(m.filter(function(x,i){return x===rows[i].k;}).length);}}]);
+  rows.forEach(function(r,i){if(w.marks[id][i]!=null)$("sl"+i).textContent=keys[w.marks[id][i]];});
+  document.querySelectorAll("#sickBody [data-sl]").forEach(function(b){
+    b.onclick=function(){const i=+b.dataset.sl;w.marks[id][i]=+b.dataset.v;$("sl"+i).textContent=keys[w.marks[id][i]];saveGame();};});
+}
+/* the tray's verdict: only the rows marked otherwise, and the one row that always matters */
+function salTrayResult(title,rows,id,keep){
+  const m=salW().marks[id]||[], right=rows.filter(function(r,i){return m[i]===r.k;}).length;
+  const body="<p>"+(right===rows.length?"Every one in its place.":"Here are the ones to look at again.")+"</p>"+
+    rows.filter(function(r,i){return (keep!=null&&r.k===keep)||m[i]!==r.k;}).map(function(r){return "<p>"+r.why+"</p>";}).join("");
+  return body;
+}
+/* the copy: each line as written beside a tidier one, the order varied by row; a slip is a
+   correction, counted with the chapter's others */
+function salCopy(kick,title,intro,rows,id,done){
+  const w=salW();
+  w.marks[id]=(w.marks[id]&&w.marks[id].length===rows.length)?w.marks[id]:rows.map(function(){return null;});
+  let h=intro;
+  rows.forEach(function(r,i){
+    const two=i%2?[[r.b,1],[r.a,0]]:[[r.a,0],[r.b,1]];
+    h+="<div class=\"captRow\" style=\"display:block\"><span>"+r.t+"</span> <div class=\"captBtns\" style=\"display:block\">"+two.map(function(o){
+      return "<button class=\"btn small\" style=\"white-space:normal;text-align:left;display:block;margin:.25em 0\" data-sc=\""+i+"\" data-v=\""+o[1]+"\">"+o[0]+"</button>";}).join("")+" <b class=\"captMark\" id=\"sc"+i+"\"></b></div></div>";});
+  const tag=function(v){return v===0?"As written":"Tidied";};
+  sickSheet(kick,title,h,[{t:"Done",fn:function(){
+    const m=w.marks[id];
+    if(m.some(function(x){return x==null;})){toast("Choose a line for every row first.");setTimeout(function(){salCopy(kick,title,intro,rows,id,done);},50);return;}
+    const slips=m.filter(function(x){return x!==0;}).length;
+    if(slips){S.corrections=(S.corrections||0)+slips;incur("a slip in a copy");}
+    done("<p>"+(slips?"Look again at these:":"Every line as written.")+"</p>"+rows.filter(function(r,i){return m[i]!==0;}).map(function(r){return "<p>"+r.why+"</p>";}).join(""));}}]);
+  rows.forEach(function(r,i){if(w.marks[id][i]!=null)$("sc"+i).textContent=tag(w.marks[id][i]);});
+  document.querySelectorAll("#sickBody [data-sc]").forEach(function(b){
+    b.onclick=function(){const i=+b.dataset.sc;w.marks[id][i]=+b.dataset.v;$("sc"+i).textContent=tag(w.marks[id][i]);saveGame();};});
+}
+/* a duty that is work first: the player does it, then the page. `then` (the wood landing on
+   its stack) runs mid-shot, and at the end if the shot was skipped first */
+function salWork(d,task,secs,narr,opt,then){
+  d.worked=true;priceFace(d,d.reach||2.6);
+  let ran=!then;const run=function(){if(!ran){ran=true;then();}};
+  if(then)setTimeout(run,secs*620);
+  playerDoes(task,secs,narr,Object.assign({},opt||{},d.cam?{cam:d.cam}:{}),function(){run();salAct(d);});
+}
+/* a duty seen in the meeting-house: one shot of the shell, dressed for the scene, then the page */
+function salSee(d,secs,narr,from,to){
+  d.worked=true;
+  const H=SAL_HALL, G=WORLD.ground;
+  const P=function(a){return [H[0]+a[0],G(H[0]+a[0],H[1]+a[2])+a[1],H[1]+a[2]];};
+  playCutscene({skippable:true,steps:[{cam:{to:P(from||[17,8,-2]),look:P(to||[0,3,-16]),cut:true},t:secs,narrate:narr}]},
+    function(){salAct(d);});
+}
+
+function salAct(d){
+  const w=salW();
+  if(d.kind==="next"){salNext();return;}
+  if(d.kind==="record"){if(w.done)showEnding("ch15");else openReckoning();return;}
+  if(d.kind==="book"){fortResult("The Evidence Book",salBookHTML(),[]);return;}
+  if(d.kind==="look"){
+    const L=(SAL_LOOKS[w.day]||[]).filter(function(a){return a[0]===d.id;})[0];
+    if(L){w.did["look_"+L[0]]=true;saveGame();fortResult(L[4],L[5],[]);}
+    return;
+  }
+  /* 0 · the parsonage */
+  if(d.kind==="wood"&&!d.worked){
+    salWork(d,"lift",3.5,"The minister’s firewood, carried from the sled and stacked by his door.",{load:"wood"},function(){
+      if(SAL.wood){SAL.wood.drop();SAL.wood.drop();SAL.wood.drop();}});
+    return;
+  }
+  if(d.kind==="wood"){
+    salDone("wood");
+    /* Calef in Burr p. 341; Upham (the firewood entry, told) */
+    fortResult("Firewood",leafCard("Robert Calef","1700","Parris got a grant of the minister’s house and land for himself, which “occasioned great Divisions”.")+
+      "<p>A quarrel is in the record. That it caused what followed is not.</p>",["+6 Ink"]);
+    return;
+  }
+  if(d.kind==="sort0"){
+    salRows("Salem Village · February 1692","What each adult said",
+      "<p>Mark each line by the kind of evidence it is.</p>",SAL_TRAY0,SAL_KINDS0,"sort0",function(){
+        salDone("sort0");fortResult("Opinion, Observation, Test",salTrayResult("",SAL_TRAY0,"sort0",2),["+6 Ink"]);});
+    return;
+  }
+  if(d.kind==="advice"){
+    /* Hale in Burr p. 414; Calef in Burr p. 342 */
+    salQuiz("Salem Village · 1692","Two orders of events",
+      priceCard("John Hale, who was there","written 1697","the ministers advised Parris to “sit still and wait upon the Providence of God to see what time might discover; and to be much in prayer”")+
+      priceCard("Robert Calef","1700","dates Parris’s day of prayer with neighbouring ministers to 11 March, after the first examinations")+
+      "<p>Hale puts a meeting before the examinations. What should a historian write?</p>",
+      [["Both, saying who wrote each","Both","<p>Hale was there, and wrote five years later; Calef printed papers, and was not there. They disagree on the order, so give both.</p>"],
+       ["Calef’s, since he printed papers","Not his alone","<p>Calef was not there. Hale was, and puts a meeting earlier. Give both.</p>"],
+       ["Whichever date is earlier","Not that","<p>An earlier date is not a truer one. Give both, with their writers.</p>"]],"advice");
+    return;
+  }
+  /* 1 · ingersoll's */
+  if(d.kind==="horses"&&!d.worked){
+    salWork(d,"tend",4,"The magistrates’ horses, fed and watered at Ingersoll’s rail. The county pays.",{});
+    return;
+  }
+  if(d.kind==="horses"){
+    salDone("horses");
+    fortResult("The Magistrates’ Horses","<p>The first examinations were called to Nathaniel Ingersoll’s house, by the meeting-house. Magistrates, marshal and constable came on horseback, and Ingersoll fed horses and men.</p>",["+6 Ink"]);
+    return;
+  }
+  if(d.kind==="account"&&!d.worked){
+    salWork(d,"write",4,"Each charge into Ingersoll’s account: dinner, drink, horses, the guard.",{});
+    return;
+  }
+  if(d.kind==="account"){
+    /* W ii p. 209 (page-checked: the heading and "To 43d Cakes 6 qts Cider"); the other charges told */
+    salQuiz("Ingersoll’s · March 1692","The account",
+      leafCard("Nathaniel Ingersoll’s bill","from 1 March 1692","Headed “Nathl Ingersolls Acct. v. Country”. Among the charges: “To 43d Cakes 6 qts Cider”, the magistrates’ dinner and drink, their horses, and drink for the guard.")+
+      "<p>Who paid for it?</p>",
+      [["The county","The county","<p>The bill is against the “Country”: the county. The examinations ran on a tavern’s hospitality, and the county paid.</p>"],
+       ["The accused","Not the accused","<p>Prisoners paid their own jail fees. This bill, for the magistrates, went to the county.</p>"],
+       ["Samuel Parris","Not Parris","<p>Ingersoll billed the “Country”, the county, not the minister.</p>"]],"account");
+    return;
+  }
+  if(d.kind==="copy1"&&!d.worked){
+    salSee(d,5,"The meeting-house, 1 March. Ezekiel Cheever writes each question and answer as it is spoken.");
+    return;
+  }
+  if(d.kind==="copy1"){
+    salCopy("Salem Village · 1 March 1692","Copy it as written",
+      "<p>Choose, for each line, the one Cheever wrote.</p>",SAL_COPY1,"copy1",function(body){
+        salDone("copy1");fortResult("The Examination",body,["+6 Ink"]);});
+    return;
+  }
+  /* 2 · salem village, march */
+  if(/^door[012]$/.test(d.kind)&&!d.worked){
+    const N={door0:"Joseph Hutchinson, Sr., signs the paper for Rebecca Nurse.",door1:"Several Putnams sign. The record read does not give every name.",
+      door2:"Nathaniel Putnam writes a paper of his own for her."};
+    salWork(d,"write",3,N[d.kind],{});
+    return;
+  }
+  if(d.kind==="door0"){
+    salDone("door0");
+    /* W i p. 41 (the complaint); Upham (the paper) */
+    fortResult("Joseph Hutchinson, Sr.","<p>On 29 February he swore the first complaint. Now he signs for Rebecca Nurse. What changed his mind, the paper does not say.</p>",["+6 Ink"]);
+    return;
+  }
+  if(d.kind==="door1"){salDone("door1");return;}
+  if(d.kind==="door2"){
+    salDone("door2");
+    /* Upham ii p. 272 (page-checked); Burr p. 360 n. */
+    fortResult("The Neighbours’ Paper",leafCard("The paper for Rebecca Nurse, as Upham prints it","1692","“we never had any cause or grounds to suspect her of any such thing as she is now accused of.”")+
+      "<p>Burr counts thirty-eight signers; Upham, thirty-nine. The original was not counted for this chapter.</p>",["+6 Ink"]);
+    return;
+  }
+  if(d.kind==="hear"&&!d.worked){
+    salSee(d,5,"24 March. Rebecca Nurse, an old woman and hard of hearing, stands before the magistrates.");
+    return;
+  }
+  if(d.kind==="hear"){
+    /* W i p. 84 (page-checked); Lawson in Burr p. 159 */
+    salQuiz("Salem Village · 24 March 1692","Uncertainty in apparitions",
+      leafCard("Her examination","24 March 1692","Hathorne: “What uncertainty there may be in apparitions I know not yet this with me strikes hard upon you”. Nurse: “I am as clear as the child unborn.”")+
+      "<p>Lawson, outside, heard “such an hideous scrietch and noise”. What did Hathorne do with his doubt?</p>",
+      [["Named it, then pressed on","Pressed on","<p>He said the uncertainty and set it aside in one breath. She was held for trial.</p>"],
+       ["Stopped the examination","Not stopped","<p>He went on: “yet this with me strikes hard upon you”.</p>"],
+       ["Sent for the ministers","Not then","<p>The ministers gave their advice in June, after the court had sat. In March he went on.</p>"]],"hear");
+    return;
+  }
+  if(d.kind==="sort2"){
+    salRows("Salem Village · March 1692","Character, or spectre?",
+      "<p>Mark each line by the kind of evidence it is.</p>",SAL_TRAY2,SAL_KINDS2,"sort2",function(){
+        salDone("sort2");fortResult("A Church Member’s Life",salTrayResult("",SAL_TRAY2,"sort2",1),["+6 Ink"]);});
+    return;
+  }
+  /* 3 · the jail */
+  if(d.kind==="mittimus"&&!d.worked){
+    salWork(d,"write",4,"Each prisoner into the keeper’s book: name, town, and the order that sent them.",{});
+    return;
+  }
+  if(d.kind==="mittimus"){
+    /* Calef in Burr p. 347 */
+    salQuiz("Salem · 22 April 1692","The mittimus",
+      leafCard("A mittimus, the order to the jail-keeper","22 April 1692, printed by Calef","“the Bodies of William Hobs … Mary Easty, the Wife of Isaac Easty … and Mary Black, a Negro of Lieutenant Nathaniel Putmans of Salem-Village”")+
+      "<p>How does the order name Mary Black?</p>",
+      [["By the Putnam household","Held","<p>Enslaved in a Putnam household, she is named by it, and jailed with the others. Her case beyond this order was not read.</p>"],
+       ["By her husband’s name","Not so","<p>Wives are named by husbands here, “the Wife of Isaac Easty”. Mary Black is named by the Putnam household.</p>"],
+       ["By the town she lived in","Not the town","<p>The order names her by “Lieutenant Nathaniel Putmans” household, not by a town alone.</p>"]],"mittimus");
+    return;
+  }
+  if(d.kind==="iron"&&!d.worked){
+    salWork(d,"write",4,"The smith’s account for the county: fetters by the pair, iron by the pound.",{});
+    return;
+  }
+  if(d.kind==="iron"){
+    /* W ii p. 212 (page-checked, the county's account); Manning's bill, told */
+    salQuiz("Salem · 1692","The iron bill",
+      leafCard("The county’s account: iron pressed from Isaac Little","1692","“for 18 pound of iron yt was prest from Isack Little: Alle for feetters for ye prisiners at a 4d a pound”")+
+      "<p>A smith billed five shillings for one pair of fetters. Eighteen pounds at fourpence: what did the county owe?</p>",
+      [["Six shillings","Six shillings","<p>Seventy-two pence: six shillings. The jail ran on county bills, and prisoners paid their own fees.</p>"],
+       ["Four shillings","Not four","<p>Seventy-two pence, at twelve to the shilling, is six shillings.</p>"],
+       ["Eighteen shillings","Not eighteen","<p>Fourpence a pound, not a shilling: six shillings.</p>"]],"iron");
+    return;
+  }
+  if(d.kind==="tally"){
+    /* Calef in Burr pp. 353-355 */
+    salQuiz("Salem · 31 May 1692","The Man told her so",
+      leafCard("Captain John Alden’s narrative","31 May 1692, printed by Calef","Asked how she knew it was Alden, the accuser “said, the Man told her so”. Alden “remained Fifteen Weeks” in Boston jail.")+
+      priceCard("Robert Calef","1700","by the end of May “about a Hundred persons Imprisoned upon that Account”")+
+      "<p>What kind of evidence is “the Man told her so”?</p>",
+      [["Hearsay","Hearsay","<p>She had never seen Alden. A man at her back told her the name. It was enough to jail him.</p>"],
+       ["An eyewitness","Not an eyewitness","<p>Asked if she had ever seen Alden, “she answered no”.</p>"],
+       ["A confession","No confession","<p>Alden confessed nothing. He escaped, and was cleared in 1693, “none appearing against him”.</p>"]],"tally");
+    return;
+  }
+  /* 4 · the court */
+  if(d.kind==="file"&&!d.worked){
+    salWork(d,"write",4,"Each paper against Bridget Bishop, filed by the kind of evidence it is.",{});
+    return;
+  }
+  if(d.kind==="file"){
+    salRows("Salem · 2 June 1692","The evidence against Bridget Bishop",
+      "<p>File each paper by its kind, as Cotton Mather listed them.</p>",SAL_TRAY4,SAL_KINDS4,"file",function(){
+        salDone("file");
+        /* Calef in Burr p. 356 (page-checked) */
+        fortResult("Six Kinds",salTrayResult("",SAL_TRAY4,"file",null)+"<p>Bridget Bishop was hanged on 10 June. She confessed nothing (Calef).</p>",["+6 Ink"]);});
+    return;
+  }
+  if(d.kind==="ret"){
+    salRows("Boston · 15 June 1692","The Return of several Ministers",
+      leafCard("Twelve ministers, to the governor and council","15 June 1692","Item VI: evidence “ought certainly to be more considerable, than barely the Accused Persons being Represented by a Spectre unto the Afflicted”. Nor is a change “by a Look or Touch of the Accused” “an Infallible Evidence of Guilt”.")+
+      "<p>Mark each kind against Bridget Bishop.</p>",SAL_RET,SAL_RET_KEYS,"ret",function(){
+        salDone("ret");
+        /* Cases (1693), Postscript, item VIII (page-checked); Calef in Burr p. 357 */
+        fortResult("Two Things at Once",salTrayResult("",SAL_RET,"ret",null)+
+          leafCard("The same Return, item VIII","15 June 1692","“the speedy and vigorous Prosecution of such as have rendred themselves obnoxious”")+
+          "<p>On 30 June the court tried five more (Calef).</p>",["+6 Ink"]);});
+    return;
+  }
+  if(d.kind==="copy4"&&!d.worked){
+    salWork(d,"write",4,"Thomas Fisk’s letter of 4 July, copied for the court’s file.",{});
+    return;
+  }
+  if(d.kind==="copy4"){
+    salCopy("Salem · 4 July 1692","Copy it as written",
+      "<p>The foreman’s letter, on the Nurse verdict. Choose, for each line, the one Fisk wrote.</p>",SAL_COPY4,"copy4",function(body){
+        salDone("copy4");
+        /* Calef in Burr pp. 357-359 (Nurse's declaration page-checked) */
+        fortResult("Not Guilty, Then Guilty",body+leafCard("Rebecca Nurse’s declaration","July 1692","“I being something hard of hearing, and full of grief, none informing me how the Court took up my words”")+
+          "<p>The governor granted a reprieve, then recalled it (Calef). She was hanged on 19 July.</p>",["+6 Ink"]);});
+    return;
+  }
+  /* 5 · andover */
+  if(d.kind==="ride"&&!d.worked){
+    salWork(d,"tend",4,"Horse and man, sent up from Andover to fetch the afflicted from Salem Village.",{});
+    return;
+  }
+  if(d.kind==="ride"){
+    salDone("ride");
+    /* Calef in Burr pp. 371-372; Brattle in Burr p. 180 */
+    fortResult("Horse and Man",leafCard("Robert Calef","1700","Joseph Ballard of Andover, whose wife was ill, “sent to Salem for some of those Accusers, to tell him who afflicted his Wife”.")+
+      leafCard("Thomas Brattle","8 October 1692","“Poor Andover does now rue the day that ever the said afflicted went among them.”"),["+6 Ink"]);
+    return;
+  }
+  if(d.kind==="touch"&&!d.worked){
+    salSee(d,5,"Andover’s meeting-house. After prayer, the accused are blindfolded and their hands laid on the afflicted.",[8,8,10],[-2,3,-10]);
+    return;
+  }
+  if(d.kind==="touch"){
+    /* Calef in Burr pp. 374-375 (page-checked); Brattle in Burr p. 171 */
+    salQuiz("Andover · 1692","The touch",
+      leafCard("Six Andover women, in a paper Calef printed","1692","“After Mr. Bernard had been at Prayer, we were blindfolded, and our hands were laid upon the afflicted persons … and then they said they were well, and that we were guilty of afflicting of them”.")+
+      "<p>How do we know what happened at the touch?</p>",
+      [["From the women who were tested","The tested","<p>Their own signed paper. Brattle, a critic, called the touch “a superstitious method”.</p>"],
+       ["From the justices’ own record","Not the justices","<p>The account here is the women’s, printed by Calef, a critic of the court.</p>"],
+       ["From the afflicted’s letters","Not theirs","<p>No paper by the afflicted is read here. The words are the six women’s.</p>"]],"touch");
+    return;
+  }
+  if(d.kind==="sort5"){
+    salRows("Andover · 1692","How were the confessions made?",
+      "<p>The Andover women’s paper, printed by Calef. Who applied each pressure?</p>",SAL_TRAY5,SAL_KINDS5,"sort5",function(){
+        salDone("sort5");
+        /* Calef in Burr p. 374 */
+        fortResult("We Knew It",salTrayResult("",SAL_TRAY5,"sort5",2)+"<p>Not one who confessed and held to it was put to death, Calef wrote.</p>",["+6 Ink"]);});
+    return;
+  }
+  /* 6 · the prison */
+  if(d.kind==="copy6"&&!d.worked){
+    salWork(d,"write",4.5,"Mary Easty’s petition, copied fair for the judges and the ministers.",{});
+    return;
+  }
+  if(d.kind==="copy6"){
+    salCopy("Salem prison · September 1692","Copy it fair",
+      "<p>Choose, for each line, the one Mary Easty wrote.</p>",SAL_COPY6,"copy6",function(body){
+        salDone("copy6");fortResult("The Fair Copy",body,["+6 Ink"]);});
+    return;
+  }
+  if(d.kind==="check"){
+    /* Calef in Burr pp. 366-368 (Corey: Sewall i p. 364, page-checked; Calef p. 366) */
+    salQuiz("Salem · October 1692","Was anyone examined?",
+      leafCard("Mary Easty’s petition","September 1692","“that your Honours would be pleased to Examine some of those confessing Witches”")+
+      "<p>You search the court’s papers read for this chapter. What do they show of her request?</p>",
+      [["No sign anyone was examined","No sign","<p>The record read shows no confessor examined on her plea. She was hanged on 22 September, with seven others (Calef).</p>"],
+       ["The confessors were examined","Not in the record","<p>Nothing in the papers read shows it. Absence there is not proof, but there is no sign.</p>"],
+       ["She took the request back","Not taken back","<p>Nothing shows it. Her farewell drew “Tears from the Eyes of almost all present”, Calef wrote.</p>"]],"check",
+      function(){
+        fortResult("Giles Corey","<p>He would not be tried. He was pressed to death for refusing, 19 September 1692 (Sewall). Calef gives 16 September.</p>"+
+          leafCard("Robert Calef","1700","He “would not put himself upon Tryal by the Jury (they having cleared none upon Tryal)”."),[]);});
+    return;
+  }
+  if(d.kind==="count"){
+    /* Brattle in Burr p. 185; Calef in Burr p. 373; Phips in Burr p. 200 */
+    salQuiz("October 1692","Two counts",
+      priceCard("Thomas Brattle","8 October 1692","“Nineteen persons have now been executed, and one pressed to death for a mute: seven more are condemned”")+
+      priceCard("Robert Calef","1700","“Nineteen persons having been hang'd, and one prest to death, and Eight more condemned”")+
+      "<p>Seven or eight. What should a historian write?</p>",
+      [["Both, with their writers","Both","<p>Each is a count at a moment. Calef counts “above an Hundred and Fifty in Prison”; Phips, “at least fifty”. Say both.</p>"],
+       ["Brattle’s; it is earlier","Not only his","<p>Earlier is not truer. Give both, with who wrote each.</p>"],
+       ["The two added together","Not added","<p>They count the same condemned. Adding them counts people twice.</p>"]],"count");
+    return;
+  }
+  /* 7 · boston */
+  if(d.kind==="stop"){
+    /* Phips in Burr p. 197; Cases p. 66 (page-checked; "VVitches" as Witches); the rest of the page told */
+    salQuiz("Boston · 1692 and 1693","It must fall",
+      leafCard("Sir William Phips, to London","12 October 1692","“the Devill had taken upon him the name and shape of severall persons who were doubtless inocent … I have now forbidden the committing of any more”")+
+      leafCard("Increase Mather, Cases of Conscience","1693","“It were better that Ten Suspected Witches should escape, than that one Innocent Person should be Condemned.”")+
+      "<p>On the same page, Mather held that a witch proved by better evidence should still die. What did he doubt?</p>",
+      [["The evidence, not witches","The evidence","<p>He objected to spectres as proof, not to the law. He and his son agreed to the ministers’ Return.</p>"],
+       ["That witches existed","Not that","<p>The same page holds that a witch proved without spectres should still be put to death.</p>"],
+       ["The governor’s right to rule","Not that","<p>His book argues about evidence. Phips stopped the court; Mather had agreed to the Return.</p>"]],"stop",
+      function(){
+        /* Calef in Burr p. 382 (page-checked: the court's answer as Calef reports it); Phips in Burr p. 201 */
+        fortResult("Chips in Wort",leafCard("The Superior Court’s answer, as Calef reports it","January 1693","Asked what account to make of the spectre evidence: “as much as of Chips in Wort”.")+
+          "<p>Of fifty-two tried, three were found guilty, Phips wrote. He reprieved them.</p>",[]);});
+    return;
+  }
+  if(d.kind==="fast"&&!d.worked){
+    salSee(d,5,"The fast, 14 January 1697. Samuel Sewall stands while his bill is read, and bows.",[-6,7.5,-17],[6,3.5,2]);
+    return;
+  }
+  if(d.kind==="fast"){
+    /* Sewall i p. 445 (page-checked); Calef in Burr p. 387 */
+    salQuiz("Boston · 14 January 1697","The fast",
+      leafCard("Samuel Sewall’s bill","read 14 January 1697","“Desires to take the Blame and shame of it, Asking pardon of men.”")+
+      leafCard("Twelve jurors, in a paper Calef printed","undated","They had taken up “such Evidence against the Accused, as on further consideration, and better Information, we justly fear was insufficient for the touching the Lives of any”.")+
+      "<p>What did the jurors say was wrong?</p>",
+      [["The evidence they accepted","The evidence","<p>“Insufficient”, they wrote, citing Deuteronomy 17.6, the rule of two or three witnesses.</p>"],
+       ["The law against witchcraft","Not the law","<p>They named the evidence they had taken up as their fault.</p>"],
+       ["The judges’ characters","Not the judges","<p>They blamed what they had accepted as evidence, and asked forgiveness.</p>"]],"fast");
+    return;
+  }
+  if(d.kind==="ledger"&&!d.worked){
+    salWork(d,"write",4.5,"The Treasurer’s warrant, 17 December 1711: each sum entered against each name.",{});
+    return;
+  }
+  if(d.kind==="ledger"){
+    /* W ii pp. 220-221 (page-checked) */
+    salQuiz("Boston · 17 December 1711","The warrant",
+      leafCard("The governor’s warrant to the Treasurer","17 December 1711","To be paid “to Stephen Sewall Esqr”. Twenty-one entries, from John Procter and wife, £150, to Anne Foster, £6 10s. The two columns: £309 1s and £269 11s.")+
+      "<p>What is the total?</p>",
+      [["£578 12s","£578 12s","<p>“Five hundred seventy eight poundes and Twelve shillings”, the warrant says. Stephen Sewall had signed the court’s summonses in 1692.</p>"],
+       ["£579 2s","Not that","<p>One shilling and eleven make twelve shillings, not a pound: £578 12s.</p>"],
+       ["£568 12s","Not that","<p>£309 and £269 make £578; with the shillings, £578 12s.</p>"]],"ledger");
+    return;
+  }
+  if(d.kind==="names"){
+    salRows("Boston · October 1711","The act and the hanged",
+      "<p>Calef’s list of the hanged, against the names in the act of 1711. Mark each.</p>",SAL_HANGED,SAL_NAME_KEYS,"names",function(right){
+        salDone("names");
+        fortResult("Six Left Out","<p>"+(right===SAL_HANGED.length?"Every name marked as the act has it.":"Look again at the act’s list.")+"</p>"+
+          "<p>The six left out: Bridget Bishop, Susanna Martin, Alice Parker, Ann Pudeator, Wilmot Redd, Margaret Scott. Why, the record read does not say.</p>",["+6 Ink"]);});
+    return;
+  }
+}
+
+/* the way out of a scene: its dated line on the board (scenes 3 and 4), its page of the Evidence
+   Book, then the next scene's card */
+function salNext(){
+  const w=salW(), need=salNeed();
+  if(need){toast("Not yet: "+SAL_DUTY[need].charAt(0).toLowerCase()+SAL_DUTY[need].slice(1)+".");return;}
+  const add=SAL_BOARD[w.day], last=w.day>=SAL_DAYS.length-1;
+  if(add&&!w.board[w.day]){
+    compareFill(add,function(){
+      w.board[w.day]=true;checkpoint("ch15-board"+w.day);
+      openBoard([add],function(){salNext();},"The Comparison Board",SAL_BOARD_HINT[w.day],add.split("@")[0]);});
+    return;
+  }
+  if(!w.book[w.day]){
+    w.book[w.day]=true;saveGame();
+    fortResult(last?"The Evidence Book":"New in the Evidence Book",last?salBookHTML():salBookDay(w.day),[],function(){salNext();});
+    return;
+  }
+  if(last){w.did.closed=true;checkpoint("ch15-closed");enterWorld("ch15");return;}
+  w.day++;
+  checkpoint("ch15-day"+w.day);
+  const o=SAL_OPEN[w.day];
+  fortResult(o.t,"<p class=\"sickDate\">"+SAL_DAYS[w.day].date+"</p>"+o.b,[],function(){enterWorld("ch15");});
+}
+
+/* ---- NEW THINGS IN THE WORLD ---- */
+/* the meeting-house inside: boards, benches facing the magistrates' table, a beamed ceiling,
+   windows of daylight boards. Built once at SAL_HALL, away from the village, and seen only in a
+   duty's shot; its floor follows the ground in four-foot boards so every figure stands on it */
+function salHall(root,G){
+  const cx=SAL_HALL[0], cz=SAL_HALL[1], X=20, Z0=cz-26, Z1=cz+20, H=14;
+  const g=new Geo(), wall=RGB(0x8a7050), wallD=RGB(0x5e4a34), floor=RGB(0x7a6448), beam=RGB(0x4e3c2a), win=RGB(0xe8e4d4), bench=RGB(0x6a5038);
+  let lo=1e9, hi=-1e9;
+  for(const x of [-X,0,X])for(const z of [Z0,cz,Z1]){const y=G(cx+x,z);lo=Math.min(lo,y);hi=Math.max(hi,y);}
+  for(let x=-X;x<X;x+=4)for(let z=Z0;z<Z1;z+=4){const gx=cx+x+2, gz=z+2;g.box(gx,G(gx,gz)-0.02,gz,4,0.1,4,shadeRGB(floor,0.9+srand(gx*0.7+gz)*0.14));}
+  const wallBox=function(bx,bz,w,d){const B=new Geo();B.box(bx,(lo-1+hi+H)/2,bz,w,hi+H-lo+1,d,wall);
+    B.shade(function(px,py){return 0.6+0.4*smooth01(lo,hi+H,py);});g.p.push.apply(g.p,B.p);g.c.push.apply(g.c,B.c);};
+  wallBox(cx-X,(Z0+Z1)/2,0.8,Z1-Z0);wallBox(cx+X,(Z0+Z1)/2,0.8,Z1-Z0);wallBox(cx,Z0,2*X,0.8);wallBox(cx,Z1,2*X,0.8);
+  for(const z of [cz-16,cz-2,cz+12])for(const sx of [-1,1])g.box(cx+sx*(X-0.45),hi+H*0.55,z,0.2,H*0.3,3.2,win);
+  g.box(cx,hi+H+0.2,(Z0+Z1)/2,2*X,0.4,Z1-Z0,wallD);
+  for(let z=Z0+4;z<Z1;z+=7)g.box(cx,hi+H-0.4,z,2*X,0.8,0.8,beam);
+  /* the benches, two banks facing the table */
+  for(let r=0;r<5;r++)for(const sx of [-1,1]){const bx=cx+sx*10, bz=cz-6+r*5, by=G(bx,bz);
+    g.box(bx,by+1.5,bz,12,0.3,1.3,bench);for(const k of [-5,5])g.box(bx+k,by+0.75,bz,0.4,1.5,1.1,wallD);}
+  /* the magistrates' table and the bench behind it */
+  {const ty=G(cx,cz-18);g.box(cx,ty+2.7,cz-18,16,0.25,3.2,bench);for(const k of [-6,0,6])g.box(cx+k,ty+1.3,cz-18,0.3,2.6,2.6,wallD);
+   g.box(cx,ty+1.5,cz-21.5,18,0.3,1.6,wallD);for(const k of [-8,0,8])g.box(cx+k,ty+0.75,cz-21.5,0.4,1.5,1.4,beam);}
+  root.add(g.mesh(false,false));
+  /* one collider over the whole floor: nobody walks here, and the ground's grass is not sown under it */
+  solid(cx,(Z0+Z1)/2,X,(Z1-Z0)/2,LVL.MAIN,0);
+}
+/* the jail: a heavy plank house, dark, with a barred window either side of a barred door */
+function salJail(root,G,x,z){
+  const g=new Geo(), plank=RGB(0x5a4836), plankD=RGB(0x3e3226), roof=RGB(0x4a3e34), dark=RGB(0x1e1a16), iron=RGB(0x34363a), gy=G(x,z);
+  const w=16, d=12, h=10, rise=4;
+  {const B=new Geo();B.box(x,gy+h/2-0.5,z,w,h+1,d,plank);B.shade(function(px,py){return 0.62+0.38*smooth01(gy,gy+h,py);});g.p.push.apply(g.p,B.p);g.c.push.apply(g.c,B.c);}
+  for(let k=0;k<6;k++)g.box(x,gy+1+k*1.6,z+d/2+0.06,w,0.12,0.06,plankD);
+  const L=Math.hypot(w/2+0.8,rise), a=Math.atan2(rise,w/2+0.8);
+  g.box(x-w/4-0.2,gy+h+rise/2,z,L,0.5,d+1.4,roof,a);g.box(x+w/4+0.2,gy+h+rise/2,z,L,0.5,d+1.4,shadeRGB(roof,0.86),-a);
+  g.tri([x-w/2,gy+h,z+d/2],[x+w/2,gy+h,z+d/2],[x,gy+h+rise,z+d/2],plankD);g.tri([x-w/2,gy+h,z-d/2],[x,gy+h+rise,z-d/2],[x+w/2,gy+h,z-d/2],plankD);
+  /* the door, iron-strapped, and two small barred windows */
+  g.box(x,gy+3.5,z+d/2+0.12,3.6,7,0.2,dark);
+  for(const y of [1.6,3.5,5.4])g.box(x,gy+y,z+d/2+0.26,3.8,0.25,0.08,iron);
+  for(const sx of [-1,1]){const wx=x+sx*5;g.box(wx,gy+6,z+d/2+0.1,2.4,2,0.12,dark);
+    for(let b=0;b<4;b++)g.box(wx-0.9+b*0.6,gy+6,z+d/2+0.22,0.12,2.1,0.12,iron);}
+  root.add(g.mesh(false,false));solid(x,z,w/2,d/2,LVL.MAIN,0);
+}
+/* the smithy: an open shed, the forge with its coals, an anvil on a stump, and the bench where the
+   county's fetters lie. Iron on the bench and in the bill, never on a person (record, Content) */
+function salSmithy(root,G,x,z){
+  const g=new Geo(), post=RGB(0x5a4632), roof=RGB(0x5e5040), stone=RGB(0x6e6a62), stoneD=RGB(0x4e4a44), coal=RGB(0xd8582a),
+    iron=RGB(0x3a3c40), ironL=RGB(0x5a5c60), wood=RGB(0x6a5038), stump=RGB(0x5a4432), gy=G(x,z);
+  for(const p of [[-6,-4],[6,-4],[-6,4],[6,4]])g.beam8([x+p[0],gy-0.3,z+p[1]],[x+p[0],gy+(p[1]<0?10:8.5),z+p[1]],0.5,0.45,post,post);
+  {const L=Math.hypot(9,1.5), a=Math.atan2(1.5,9);g.box(x,gy+9.3,z,13.4,0.4,L,roof);}
+  /* the forge, a stone hearth with its coals */
+  g.box(x-3.5,gy+1.4,z-2.4,3.4,2.8,3,stone);g.box(x-3.5,gy+2.86,z-2.4,2.6,0.14,2.2,coal);
+  g.box(x-3.5,gy+5.5,z-3.2,1.6,5.4,1.4,stoneD);
+  /* the anvil on its stump */
+  g.oct(x,z,gy,gy+1.7,2.0,2.0,1.8,1.8,0.14,shadeRGB(stump,0.8),stump);
+  g.box(x,gy+2.0,z,1.8,0.5,0.75,iron);g.box(x+0.9,gy+2.05,z,0.9,0.38,0.55,iron);
+  /* the bench, and on it the fetters: pairs of rings with three links between */
+  const bx=x+3.6, bz=z+1.6, by=gy+2.6;
+  g.box(bx,by,bz,4.6,0.22,1.8,wood);for(const k of [-1.9,1.9])g.box(bx+k,gy+1.25,bz,0.3,2.5,1.5,shadeRGB(wood,0.8));
+  for(let f=0;f<3;f++){const fx=bx-1.4+f*1.4, fz=bz-0.3+(f%2)*0.5;
+    for(const s of [-0.38,0.38]){const R=0.26, n=8;
+      for(let i=0;i<n;i++){const a0=i/n*Math.PI*2, a1=(i+1)/n*Math.PI*2;
+        g.beam8([fx+s+Math.sin(a0)*R,by+0.16,fz+Math.cos(a0)*R],[fx+s+Math.sin(a1)*R,by+0.16,fz+Math.cos(a1)*R],0.07,0.07,iron,iron);}}
+    for(let l=0;l<3;l++)g.box(fx-0.12+l*0.12,by+0.15,fz,0.1,0.06,0.06,ironL);}
+  root.add(g.mesh(false,false));
+  solid(x-3.5,z-2.4,1.8,1.6,LVL.MAIN,0);solid(x,z,1,0.6,LVL.MAIN,0);solid(bx,bz,2.4,1,LVL.MAIN,0);
+}
+/* a hitching rail: posts and one rail */
+function salRail(root,G,x0,x1,z){
+  const g=new Geo(), wood=RGB(0x6a543a);
+  for(let x=x0;x<=x1+0.01;x+=4)g.beam8([x,G(x,z)-0.3,z],[x,G(x,z)+3.4,z],0.4,0.36,wood,wood);
+  g.beam8([x0,G(x0,z)+3.0,z],[x1,G(x1,z)+3.0,z],0.3,0.3,wood,wood);
+  root.add(g.mesh(false,false));solid((x0+x1)/2,z,(x1-x0)/2,0.4,LVL.MAIN,0);
+}
+/* a cord of split wood against a wall: rows of logs, ends showing, three high */
+function salCord(root,G,x,z,len){
+  const g=new Geo(), bark=RGB(0x5a4632), end=RGB(0xb89a6a), gy=G(x,z);
+  for(let r=0;r<3;r++)for(let i=0;i<Math.floor(len/0.9);i++){const lx=x-len/2+0.45+i*0.9+(r%2)*0.3, ly=gy+0.45+r*0.82;
+    g.beam8([lx,ly,z-1.3],[lx,ly,z+1.3],0.85,0.8,bark,shadeRGB(bark,0.85));g.box(lx,ly,z+1.32,0.5,0.5,0.04,end);}
+  root.add(g.mesh(false,false));solid(x,z,len/2,1.4,LVL.MAIN,0);
+}
+/* a cloth band over the eyes, at the face's own height (addFace draws the eyes at 1.678): the
+   Andover women "were blindfolded" (their paper, Calef in Burr p. 375) */
+function salBlind(f){
+  const H=f&&f.userData&&f.userData.head;if(!H||!H.fx)return f;
+  const g=new Geo();g.box(0,1.678,0.005,0.45,0.1,0.45,RGB(0x4e4236));H.fx.add(g.mesh(false,false));return f;
+}
+/* an eq for a figure dressed only by its look (a key "name@year", or a look object) */
+function salLookEq(look){return {look:look,skin:"english",palette:"ink",cloak:"none_cloak",torso:"none_torso",accessory:"none_acc",
+  head:"none_head",build:"build_normal",face:"plain",dye:{torso:"ink",breech:"ink",stock:"ink",cloak:"ink",head:"ink"}};}
+/* hands held out before them, as the touch was done */
+function salReach(f){
+  const q=f.userData.parts;if(!q)return f;
+  if(q.shoulderL){q.shoulderL.rotation.x=-1.2;q.shoulderR.rotation.x=-1.2;}
+  if(q.elbowL){q.elbowL.rotation.x=-0.25;q.elbowR.rotation.x=-0.25;}
+  return f;
+}
+
+/* ---- THE TERRAIN ---- */
+/* Salem Village, February and March: farmland under snow, pale and flat */
+SITE_TERRAIN.salvil={sea:140,shore:100,flat:-60,deep:-1.0,fall:0.01,rise:0.6,inland:0.5,roll:0.25,
+  sky:0xc2ccd4,fog:0xd4dade,water:0x46606a,near:0xd8dcda,far:0xcfd4d2,back:0xbcc2c0,wet:0x9a9c94,
+  trees:0,treeZ:-60,treeH:44,seed:451};
+/* Salem in April and May: the snow gone, the ground greening */
+SITE_TERRAIN.salspring={sea:140,shore:100,flat:-60,deep:-1.0,fall:0.01,rise:0.6,inland:0.5,roll:0.25,
+  sky:0xa8c0d0,fog:0xbccad4,water:0x46606a,near:0x7c8650,far:0x6a7444,back:0x525c38,wet:0x7c7a56,
+  trees:0,treeZ:-60,treeH:46,seed:461};
+/* Andover in summer: farms, fields green */
+SITE_TERRAIN.andover={sea:140,shore:100,flat:-60,deep:-1.0,fall:0.01,rise:0.6,inland:0.6,roll:0.4,
+  sky:0x9cb8cc,fog:0xb4c6d0,water:0x3e5a58,near:0x76884a,far:0x627442,back:0x4a5834,wet:0x7a7654,
+  trees:0,treeZ:-60,treeH:52,seed:471};
+/* Boston in autumn: the town's ground, brown */
+SITE_TERRAIN.salboston={sea:140,shore:100,flat:-60,deep:-1.0,fall:0.01,rise:0.6,inland:0.5,roll:0.2,
+  sky:0xa8bccc,fog:0xbcc8d0,water:0x3e5e66,near:0x8a8656,far:0x7a7448,back:0x5e5a3a,wet:0x7c7a56,
+  trees:0,treeZ:-60,treeH:46,seed:481};
+
+registerWorld("ch15",function(root){
+  const w=salW(), sd=salDay(), where=sd.where, day=w.day;
+  SAL.later=[];SAL.wood=null;SAL.fits=[];
+  BLAZE.fires.length=0;
+  let G, spots={}, at=[0,42], face=Math.PI, nextAt=null, look0=0, pitch0=0.30, hall=null, bookAt=[40,32];
+  const duty=function(id,label,x,z,data){
+    if(data.kind&&SAL_DUTY[data.kind]&&w.did[data.kind])return;
+    const it={id:id,label:label,x:x,z:z,y:G(x,z),lvl:LVL.MAIN,r:8,action:"sal",data:data};
+    if(data.after&&!w.did[data.after]){SAL.later.push(it);return;}
+    interactables.push(it);};
+  /* figures who are drawn and never voiced */
+  const stand=function(eq,x,z,yaw){
+    const f=buildFigure(eq);f.position.set(x,G(x,z),z);f.rotation.y=yaw;root.add(bakeFigure(f));solid(x,z,1,1,LVL.MAIN,0);return f;};
+  const seated=function(eq,x,z,yaw,dy){const f=midSit(buildFigure(eq));f.position.set(x,G(x,z)+(dy||0),z);f.rotation.y=yaw;root.add(bakeFigure(f));};
+  const woman=function(look,x,z,yaw){const f=englishWoman(false,look);f.position.set(x,G(x,z),z);f.rotation.y=yaw;root.add(bakeFigure(f));solid(x,z,1,1,LVL.MAIN,0);return f;};
+  /* "the afflicted", as the records call them: a live figure, bent in a fit now and again (updateSal) */
+  const afflicted=function(look,x,z,yaw,sunk){
+    const f=typeof look==="string"?englishWoman(false,look):englishWoman(false,look||{});
+    f.position.set(x,G(x,z),z);f.rotation.y=yaw;root.add(f);
+    if(sunk)figReact(f,"sitSick",{instant:true});else SAL.fits.push({f:f,t:1+Math.random()*3});
+    return f;};
+  const clear=function(x,z){return Math.hypot(x,z+10)<100||(Math.abs(x-SAL_HALL[0])<34&&z<SAL_HALL[1]+36&&z>SAL_HALL[1]-40);};
+  /* the meeting-house inside, dressed for what this scene shows there */
+  const hallDress=function(kind){
+    salHall(root,G);
+    const X=function(dx){return SAL_HALL[0]+dx;}, Z=function(dz){return SAL_HALL[1]+dz;};
+    const bench=function(eq,dx,row){const bz=Z(-6+row*5);seated(eq,X(dx),bz-0.4,Math.PI);};
+    const bench2=function(eq,dx){seated(eq,X(dx),Z(-21),0);};
+    if(kind==="good"||kind==="nurse"){
+      /* 1 March: Hathorne and Corwin at the table; Cheever writing; the accused standing; the
+         afflicted in the room (W i pp. 17-19). 24 March: Rebecca Nurse, old and hard of hearing */
+      bench2(personEq("hathorne",1692),-3);bench2(crowdEq("gent",930,1692),3);
+      presTable(root,G,X(10),Z(-12.5));workMan(root,kind==="good"?personEq("cheever",1692):crowdEq("gent",931,1692),X(10),Z(-14.9),0,"write");
+      if(kind==="good")woman("sarahgood@1692",X(0),Z(-11),Math.PI);
+      else woman("nurse@1692",X(0),Z(-11),Math.PI);
+      afflicted("abigail@1692",X(-6),Z(-9),Math.PI-0.5);afflicted("annputnam@1692",X(-9),Z(-7.5),Math.PI-0.3);
+      if(kind==="good")seated(salLookEq("bettyparris@1692"),X(-10),Z(-6.4),Math.PI);
+      [[-12,1,932],[-8,1,933],[8,1,934],[12,2,935],[-10,3,936],[10,3,937]].forEach(function(a){bench(crowdEq(a[2]%2?"planter":"gent",a[2],1692),a[0],a[1]);});
+      return;
+    }
+    if(kind==="touch"){
+      /* Andover: Mr. Bernard after prayer; the afflicted in their fits; three of the accused,
+         blindfolded, their hands held out to them (the women's paper, Burr p. 375) */
+      stand(crowdEq("gent",940,1692),X(0),Z(-21),0);bench2(crowdEq("gent",941,1692),5);
+      afflicted("annputnam@1692",X(-4),Z(-10),Math.PI*0.9,true);afflicted({},X(4),Z(-10.5),Math.PI*1.1);
+      [[-4,-7],[0,-7.5],[4,-7.5]].forEach(function(a){const f=salReach(salBlind(englishWoman(false)));
+        f.position.set(X(a[0]),G(X(a[0]),Z(a[1])),Z(a[1]));f.rotation.y=Math.PI;root.add(bakeFigure(f));});
+      [[-12,2,942],[12,2,943],[-8,3,944],[8,3,945]].forEach(function(a){bench(crowdEq(a[2]%2?"planter":"hand",a[2],1692),a[0],a[1]);});
+      return;
+    }
+    if(kind==="fast"){
+      /* the South Meeting-House, 14 January 1697: the congregation; the minister reading; Sewall
+         standing in his place (Sewall i p. 445, told) */
+      stand(crowdEq("gent",950,1697),X(0),Z(-20.5),0);
+      stand(personEq("sewall",1697),X(9),Z(1.6),Math.PI);
+      [[-12,1,951],[-8,1,952],[-12,2,953],[-8,2,954],[12,2,955],[-12,3,956],[8,3,957],[12,3,958]].forEach(function(a,i){
+        if(i%3===2)seated(salLookEq({sex:"f",dress:"gown",hat:"coif",hair:"bun",face:"oval",apron:true,colors:{gown:[WOOL.russet,WOOL.grey,WOOL.woad][i%3],hat:0xd8d0bc}}),X(a[0]),Z(-6+a[1]*5)-0.4,Math.PI);
+        else bench(crowdEq(i%2?"planter":"gent",a[2],1697),a[0],a[1]);});
+      return;
+    }
+  };
+
+  if(where==="parsonage"){
+    /* the minister's house and yard, February 1692: firewood carted and stacked; Tituba and John
+       Indian at the household's work; the physician's horse; the dog the cake was given to
+       (Calef); the two girls at the door (Hale: "a Daughter of Nine, and a Neice of about Eleven") */
+    G=captLand(root,"salvil",{trees:170,winter:true,clear:clear});
+    leafHouse(root,G,0,-28,0,"eng");leafHouse(root,G,-44,-34,Math.PI/2,"bark");
+    salCord(root,G,12,-19,8);
+    SAL.wood=workStack(root,12,-15,"wood",9);for(let i=0;i<3;i++)SAL.wood.drop();if(w.did.wood)for(let i=0;i<3;i++)SAL.wood.drop();solid(13,-15,3,1.3,LVL.MAIN,0);
+    const sled=workStack(root,24,-3,"wood",6);for(let i=0;i<6;i++)sled.drop();solid(25,-3,3,1.3,LVL.MAIN,0);
+    midLog(root,G,21,-9.6,0,2.4);workMan(root,personEq("johnindian",1692),21,-12,0,"chop");
+    workMan(root,personEq("tituba",1692),20,1,0,"carry",{from:[21,1],to:[5,-20],load:"wood",speed:1.9});
+    stand(crowdEq("gent",900,1692),-18,-10,0.9);
+    addAnimal(root,G,"horse",-26,-8,0.4,{area:[-27,-6,3,2.5]});
+    addAnimal(root,G,"dog",8,6,0.5,{way:[[8,6],[-8,10],[12,-6],[-4,-14]]});
+    afflicted("abigail@1692",-7,-19.5,0.2);
+    seated(salLookEq("bettyparris@1692"),-3,-20,0.1);
+    duty("wood","The Minister’s Firewood",12,-8.6,{kind:"wood",verb:"Stack it",face:[12,-15],stand:[12,-10.4],cam:[[1,8,4],[12,2,-16]]});
+    starveChest(root,G,-24,6.5);duty("sort0","What Each Adult Said",-24,10,{kind:"sort0",after:"wood",verb:"Sort it"});
+    starveChest(root,G,24,6.5);duty("advice","The Ministers’ Advice",24,10,{kind:"advice",after:"sort0",verb:"Read it"});
+    spots={parris:[-13,-15]};
+    nextAt=[44,4];starveChest(root,G,44,0.5);
+    at=[0,42];
+  }
+  if(where==="ordinary"){
+    /* Ingersoll's ordinary and the meeting-house, 1 March: the magistrates' horses at the rail,
+       casks carried in, wood split; inside the meeting-house, the examination (W i pp. 17-19, 42;
+       W ii pp. 209-211) */
+    G=captLand(root,"salvil",{trees:170,winter:true,clear:clear});
+    leafHouse(root,G,-22,-26,0,"eng");leafChurch(root,G,26,-32,0,false);leafHouse(root,G,-52,-50,0.4,"bark");
+    salRail(root,G,-36,-20,-7);
+    [[-33,-3,0.3],[-28,-2.5,2.9],[-23,-3,-0.2]].forEach(function(h){addAnimal(root,G,"horse",h[0],h[1],h[2],{area:[-28,-2.5,6,1.8]});});
+    workMan(root,crowdEq("hand",901,1692),-10,-14,0,"carry",{from:[-8,-15],to:[-16,-20],load:"cask",speed:2.1});
+    midLog(root,G,-40,-16.6,0.4,2.4);workMan(root,crowdEq("hand",903,1692),-40,-19,0.4,"chop");
+    stand(crowdEq("planter",902,1692),14,-18,Math.PI*0.9);
+    duty("horses","The Magistrates’ Horses",-28,6,{kind:"horses",verb:"Tend them",face:[-28,-1],stand:[-28,4.6],cam:[[-12,7,12],[-28,2,-2]]});
+    presTable(root,G,-8,-4);duty("account","Ingersoll’s Account",-8,0,{kind:"account",after:"horses",verb:"Write",face:[-8,-4],stand:[-8,-0.9],cam:[[4,7,8],[-8,2,-4]]});
+    duty("copy1","The Examination",26,-19,{kind:"copy1",after:"account",verb:"Go in"});
+    hallDress("good");
+    spots={hathorne:[8,-12]};
+    nextAt=[44,4];starveChest(root,G,44,0.5);
+    at=[0,42];
+  }
+  if(where==="village"){
+    /* Salem Village in March: the meeting-house, the houses the neighbours' paper went to, wood
+       split and carried; inside, Rebecca Nurse's examination (W i pp. 83-85; Lawson pp. 155-159) */
+    G=captLand(root,"salvil",{trees:170,winter:true,clear:clear});
+    leafChurch(root,G,0,-36,0,false);
+    leafHouse(root,G,-46,-4,Math.PI/2,"eng");leafHouse(root,G,46,-6,-Math.PI/2,"eng");
+    leafHouse(root,G,-38,-60,0.3,"eng");leafHouse(root,G,42,-60,-0.3,"bark");
+    midLog(root,G,48,-42.6,0,2.4);workMan(root,crowdEq("hand",960,1692),48,-45,0,"chop");
+    {const f=englishWoman(false);f.position.set(30,G(30,-16),-16);root.add(f);workAdd(f,"carry",{from:[30,-16],to:[38,-8],load:"wood",speed:1.8});}
+    workMan(root,crowdEq("hand",961,1692),-22,-24,0.3,"carry",{from:[-22,-24],to:[-34,-14],load:"wood",speed:2.0});
+    /* at each door a table brought out, the householder signing at it: the paper goes from hand to hand */
+    [[-35,-9,962],[35,-11,963],[-28,-51,964]].forEach(function(a){presTable(root,G,a[0],a[1]);workMan(root,crowdEq("planter",a[2],1692),a[0]+1.2,a[1]-2.4,0,"write");});
+    duty("door0","Joseph Hutchinson’s Door",-35,-5,{kind:"door0",verb:"Take the paper",face:[-35,-9],stand:[-35,-5.9],cam:[[-22,7,3],[-37,2,-9]]});
+    duty("door1","The Putnams’ Door",35,-7,{kind:"door1",after:"door0",verb:"Take the paper",face:[35,-11],stand:[35,-7.9],cam:[[22,7,1],[37,2,-11]]});
+    duty("door2","Nathaniel Putnam’s Door",-28,-47,{kind:"door2",after:"door1",verb:"Take the paper",face:[-28,-51],stand:[-28,-47.9],cam:[[-16,7,-39],[-30,2,-51]]});
+    duty("hear","The Meeting-House",0,-23,{kind:"hear",after:"door2",verb:"Listen"});
+    starveChest(root,G,24,6.5);duty("sort2","The Testimony",24,10,{kind:"sort2",after:"hear",verb:"Sort it"});
+    hallDress("nurse");
+    nextAt=[44,4];starveChest(root,G,44,0.5);
+    at=[0,42];
+  }
+  if(where==="jail"){
+    /* Salem in spring: the jail and its keeper's table, the guard at the door, the smith at his
+       anvil with the county's fetters on his bench (W ii pp. 211-212, 249), wood carried in */
+    G=captLand(root,"salspring",{trees:150,winter:false,clear:clear});
+    salJail(root,G,-6,-30);
+    leafHouse(root,G,-46,-30,Math.PI/2,"eng");leafHouse(root,G,48,-36,-Math.PI/2,"eng");leafHouse(root,G,-20,-62,0,"eng");leafHouse(root,G,26,-64,0,"bark");
+    stand(crowdEq("planter",910,1692),-1,-21.5,Math.PI*0.95);
+    presTable(root,G,-12,-12);duty("mittimus","The Keeper’s Book",-12,-8,{kind:"mittimus",verb:"Write",face:[-12,-12],stand:[-12,-8.9],cam:[[0,7,0],[-12,2,-14]]});
+    salSmithy(root,G,26,-16);workMan(root,crowdEq("hand",911,1692),26,-18.2,0,"hammer");
+    duty("iron","The Smith’s Bench",30,-8,{kind:"iron",after:"mittimus",verb:"Tally it",face:[29.6,-14.4],stand:[30,-11.2],cam:[[16,7,0],[27,2,-15]]});
+    workMan(root,crowdEq("hand",912,1692),-22,-14,0,"carry",{from:[-24,-12],to:[-16,-22],load:"wood",speed:2.0});
+    starveChest(root,G,-24,6.5);duty("tally","The Tally",-24,10,{kind:"tally",after:"iron",verb:"Read it"});
+    nextAt=[44,4];starveChest(root,G,44,0.5);
+    at=[0,42];
+  }
+  if(where==="court"){
+    /* the court at Salem, June and July: the judges on their bench, the jury, the clerk's table
+       where Stephen Sewall writes, the prisoner at the bar, the afflicted, the room full. The
+       poppets lie on the evidence table, as the Blys described them (Mather in Burr p. 228) */
+    const F=souFloor(root,"souflat",26,-24,24);G=F.G;
+    souRoom(root,G,26,-24,24,15,0x8a7050);WORLD.camBox={x0:-24,x1:24,z0:-22,z1:22.4,y1:F.fy+13.6};WORLD.fov=48;
+    {const g=new Geo(), wd=RGB(0x5e4a34), top=RGB(0x6a5038), rag=RGB(0xb8a888), ragD=RGB(0x8a7a62);
+     g.box(0,F.fy+0.6,-19.5,26,1.2,7,wd);g.box(0,F.fy+2.55,-21.3,22,0.3,1.4,top);g.box(0,F.fy+3.9,-17.6,20,0.25,2.6,top);for(const k of [-8,0,8])g.box(k,F.fy+2.5,-17.6,0.3,2.6,2.2,wd);
+     /* the evidence table: three rag poppets with their pins */
+     g.box(-20,F.fy+2.7,-8,4,0.25,2.4,top);for(const k of [-1.6,1.6])g.box(-20+k,F.fy+1.3,-8,0.3,2.6,2,wd);
+     for(let i=0;i<3;i++){const px=-21.2+i*1.2;g.box(px,F.fy+3.0,-8,0.34,0.36,0.22,rag);g.box(px,F.fy+3.32,-8,0.24,0.24,0.2,ragD);g.box(px+0.2,F.fy+3.05,-7.85,0.03,0.03,0.3,RGB(0x9a9da0));}
+     /* the jury's two benches */
+     for(const bz of [-8,-3]){g.box(17,F.fy+1.5,bz,11,0.3,1.3,top);for(const k of [-5,5])g.box(17+k,F.fy+0.75,bz,0.4,1.5,1.1,wd);}
+     root.add(g.mesh(false,false));solid(0,-19.5,13,3.5,LVL.MAIN,0);solid(-20,-8,2.2,1.4,LVL.MAIN,0);solid(17,-8,5.6,0.8,LVL.MAIN,0);solid(17,-3,5.6,0.8,LVL.MAIN,0);}
+    [-8,-4,0,4,8].forEach(function(x,i){const eq=i===3?personEq("sewall",1692):crowdEq("gent",970+i,1692);seated(eq,x,-20.6,0,1.2);});
+    [13,15.6,18.2,20.8].forEach(function(x,i){seated(crowdEq(i%2?"planter":"hand",975+i,1692),x,-8.4,Math.PI);seated(crowdEq(i%2?"hand":"planter",979+i,1692),x,-3.4,Math.PI);});
+    presTable(root,G,-12,-8);workMan(root,personEq("ssewall",1692),-12,-10.4,0,"write");
+    woman("nurse@1692",0,-11,Math.PI);
+    afflicted("annputnam@1692",4.5,-6.5,Math.PI+0.5);afflicted("abigail@1692",7,-5,Math.PI+0.3);
+    midBenches(root,G,0,8,2);
+    [[-8,8,985],[8,8,986],[-8,13,987],[8,13,988]].forEach(function(a){seated(crowdEq(a[2]%2?"planter":"gent",a[2],1692),a[0],a[1]-0.4,Math.PI);});
+    duty("file","The Clerk’s Table",-12,-4,{kind:"file",verb:"File them",face:[-12,-8],stand:[-12,-4.9],cam:[[8,10,10],[-10,2,-10]]});
+    starveChest(root,G,8,16.5);duty("ret","The Ministers’ Return",8,20,{kind:"ret",after:"file",verb:"Lay it over"});
+    presTable(root,G,-16,10);duty("copy4","The Foreman’s Letter",-16,14,{kind:"copy4",after:"ret",verb:"Copy it",face:[-16,10],stand:[-16,13.1],cam:[[-4,7,18],[-17,2,8]]});
+    spots={fisk:[13,2]};
+    nextAt=[-4,19];starveChest(root,G,-4,15.5);
+    bookAt=[20,16];
+    at=[0,16];
+  }
+  if(where==="andover"){
+    /* Andover in summer: farms and fields, men hoeing, a woman carrying; the horses for the road
+       to Salem Village; inside the meeting-house, the touch (Calef in Burr pp. 371-375) */
+    G=captLand(root,"andover",{trees:200,winter:false,clear:clear});
+    leafChurch(root,G,-24,-38,0,false);
+    leafHouse(root,G,34,-30,-0.2,"eng");leafHouse(root,G,-56,-14,Math.PI/2,"bark");leafHouse(root,G,58,-60,-0.4,"bark");
+    leafCorn(root,G,14,-66,9,5);leafCorn(root,G,46,-80,7,4);
+    [[20,-62,0.2],[30,-70,-0.3],[52,-78,0.5]].forEach(function(a,i){workMan(root,crowdEq(i%2?"planter":"hand",990+i,1692),a[0],a[1],a[2],"hoe");});
+    {const f=englishWoman(false);f.position.set(40,G(40,-22),-22);root.add(f);workAdd(f,"carry",{from:[40,-22],to:[30,-40],load:"basket",speed:1.8});}
+    [[14,1,0.4],[22,3,2.8]].forEach(function(h){addAnimal(root,G,"horse",h[0],h[1],h[2],{area:[18,2,5,2.5]});});
+    duty("ride","The Horses",18,10,{kind:"ride",verb:"Ride out",face:[18,3],stand:[18,8.6],cam:[[32,7,18],[18,2,2]]});
+    duty("touch","The Meeting-House",-24,-25,{kind:"touch",after:"ride",verb:"Go in"});
+    starveChest(root,G,24,6.5);duty("sort5","The Confessions",24,10,{kind:"sort5",after:"touch",verb:"Sort them"});
+    hallDress("touch");
+    nextAt=[44,4];starveChest(root,G,44,0.5);
+    at=[0,42];
+  }
+  if(where==="prison"){
+    /* Salem prison, September: a small dark room, a barred door, the keeper's table and his
+       lantern, wood carried in for the hearth, the prisoners sitting. No figure in irons */
+    const F=souFloor(root,"souflat",18,-16,16);G=F.G;
+    souRoom(root,G,18,-16,16,11,0x5a4a38);WORLD.camBox={x0:-16,x1:16,z0:-14,z1:14.4,y1:F.fy+9.6};WORLD.fov=48;
+    {const g=new Geo(), iron=RGB(0x34363a), dark=RGB(0x241e18), straw=RGB(0xa89a62), glow=RGB(0xf0c060), tin=RGB(0x6a6660);
+     g.box(0,F.fy+4,-15.5,5,8,0.3,dark);for(let b=0;b<7;b++)g.box(-1.8+b*0.6,F.fy+4,-15.2,0.14,7.8,0.14,iron);
+     for(const y of [1.2,4,6.8])g.box(0,F.fy+y,-15.15,5,0.22,0.12,iron);
+     for(const p of [[10,6],[13,9],[-12,8]])g.box(p[0],F.fy+0.12,p[1],4,0.24,3,shadeRGB(straw,0.9+srand(p[0])*0.2));
+     /* the keeper's lantern, hung from the beam */
+     g.box(0,F.fy+10.6,-6,0.06,1.6,0.06,iron);g.box(0,F.fy+9.4,-6,0.7,0.9,0.7,tin);g.box(0,F.fy+9.4,-6,0.5,0.6,0.74,glow);
+     root.add(g.mesh(false,false));}
+    presTable(root,G,-8,-8);
+    presTable(root,G,9,-10);workMan(root,crowdEq("gent",920,1692),9,-12.4,0,"write");
+    const pile=workStack(root,-13,-12,"wood",6);for(let i=0;i<4;i++)pile.drop();solid(-12,-12,3,1.3,LVL.MAIN,0);
+    workMan(root,crowdEq("hand",921,1692),-15.5,6,0,"carry",{from:[-15.5,7],to:[-14.5,-9],load:"wood",speed:1.8});
+    seated(salLookEq("cloyce@1692"),10,6.6,-0.6);
+    seated(salLookEq({sex:"f",dress:"gown",hat:"coif",hair:"bun",face:"long",apron:true,colors:{gown:WOOL.frieze,hat:0xd8d0bc}}),13,9.6,-1.2);
+    duty("copy6","The Keeper’s Table",-8,-4,{kind:"copy6",verb:"Copy it",face:[-8,-8],stand:[-8,-4.9],cam:[[4,6.5,4],[-9,2,-9]]});
+    starveChest(root,G,-6,8.5);duty("check","The Court’s Papers",-6,12,{kind:"check",after:"copy6",verb:"Search them"});
+    starveChest(root,G,5,8.5);duty("count","The Counts",5,12,{kind:"count",after:"check",verb:"Read them"});
+    spots={easty:[-11,-1]};
+    nextAt=[0,13.6];
+    bookAt=[13,-2];
+    at=[0,4];
+  }
+  if(where==="boston"){
+    /* Boston: the governor's letter; the South Meeting-House, where Sewall's bill was read at the
+       fast; the Treasurer's table, 1711. Porters and carters at work in the street */
+    G=captLand(root,"salboston",{trees:120,winter:false,clear:clear});
+    leafChurch(root,G,0,-36,0,false);
+    [[-46,-24,Math.PI/2],[46,-26,-Math.PI/2],[-30,-60,0],[30,-62,0],[-58,-50,0.3]].forEach(function(h){leafHouse(root,G,h[0],h[1],h[2],"eng");});
+    const casks=workStack(root,-40,-12,"cask",9);for(let i=0;i<5;i++)casks.drop();solid(-39,-12,3,1.3,LVL.MAIN,0);
+    workMan(root,crowdEq("hand",995,1700),-28,-8,0,"carry",{from:[-26,-6],to:[-36,-12],load:"cask",speed:2.0});
+    workMan(root,crowdEq("hand",996,1700),30,-14,0,"carry",{from:[34,-12],to:[24,-20],load:"board",speed:2.2});
+    presTable(root,G,16,-6);workMan(root,crowdEq("gent",997,1711),16,-8.4,0,"write");
+    starveChest(root,G,-24,6.5);duty("stop","The Governor’s Letter",-24,10,{kind:"stop",verb:"Read it"});
+    duty("fast","The South Meeting-House",0,-25,{kind:"fast",after:"stop",verb:"Go in"});
+    duty("ledger","The Treasurer’s Table",16,-2,{kind:"ledger",after:"fast",verb:"Write",face:[16,-6],stand:[16,-2.9],cam:[[28,7,6],[15,2,-7]]});
+    starveChest(root,G,24,6.5);duty("names","The Act of 1711",24,10,{kind:"names",after:"ledger",verb:"Compare them"});
+    hallDress("fast");
+    spots={sewall:[-10,-6]};
+    nextAt=[44,4];
+    if(w.did.closed){nextAt=null;
+      presTable(root,G,-8,28);
+      duty("record","The Clerk’s Account",-8,24,{kind:"record",verb:"Close the account"});}
+    else starveChest(root,G,44,0.5);
+    at=[0,42];
+  }
+
+  /* things to look at, each on its chest, opening after the duty it belongs to */
+  (SAL_LOOKS[day]||[]).forEach(function(L){starveChest(root,G,L[2],L[3]-3.5);
+    duty("look_"+L[0],L[1],L[2],L[3],{kind:"look",id:L[0],verb:"Look",after:SAL_LOOK_AFTER[L[0]]||null});});
+  /* the Evidence Book, in every scene */
+  starveChest(root,G,bookAt[0],bookAt[1]-3.5);duty("book","The Evidence Book",bookAt[0],bookAt[1],{kind:"book",verb:"Read it"});
+  for(const id in spots){
+    const d=salSpeaker(id);
+    if(!d)continue;
+    const a=spots[id], x=a[0], z=a[1], gy=G(x,z);
+    const f=buildFigure(d.eq);
+    f.position.set(x,gy,z);f.rotation.y=plyFace(x,z,at);root.add(f);
+    npcMeshes.push({npc:d,mesh:f});solid(x,z,1,1,LVL.MAIN,0);
+    interactables.push({id:id,label:d.name,x:x,z:z+3,y:G(x,z),lvl:LVL.MAIN,r:7,action:"talk",data:d});
+  }
+  if(nextAt&&sd.next)duty("next",sd.next,nextAt[0],nextAt[1],{kind:"next",verb:salNeed()?"Not yet":"Go on"});
+
+  if(day===0&&!w.did.open0){
+    w.did.open0=true;
+    setTimeout(function(){if(CURRENT_WORLD==="ch15")
+      fortResult(SAL_OPEN[0].t,"<p class=\"sickDate\">"+SAL_DAYS[0].date+"</p>"+SAL_OPEN[0].b,[]);},500);
+  }
+  player=buildFigure(S.equip);root.add(player);playerParts=player.userData.parts;dressCarried(player);
+  player.position.set(at[0],G(at[0],at[1]),at[1]);player.rotation.y=face;
+  camYaw=look0;camPitch=pitch0;
+});
+
+/* the fits, as described: a figure bent and crying out now and then, never more */
+function updateSal(dt){
+  if(CURRENT_WORLD!=="ch15")return;
+  SAL.t+=dt;
+  for(const e of SAL.fits){e.t-=dt;if(e.t<=0){figReact(e.f,"flinch",{dur:0.9});e.t=3.5+Math.random()*4;}}
+}
+
+/* ---- CHAPTER XV'S CONTENT, AND ITS MUSTER ----
+   "The Clerk's Account, 1711": a paper, not a person, as XIV's letter. Written off CH15-RECORD.md
+   §Teaching hooks, with the page check's corrections; keyed a:0, shuffled at run time; option
+   lengths balanced, so the key is not the longest most of the time; no stimulus states its own
+   answer. Hook 4 (Cheever's "wicked spitfull") is left out: the page check did not see it; hook
+   19's anonymous count likewise (not a Burr line). */
+CONTENT.ch15={
+  people:SAL_PEOPLE,
+  npcs:SAL_NPCS,
+  charter:{insight:{b:"No Infallible Proof"}},
+  reck:{seal:"accounts",kick:"The Clerk’s Account, 1711",title:"What Counted as Evidence?",
+    frame:"Boston, December 1711. The money is paid. Before the book is closed, set down what the papers showed.",
+    lockLine:"Not yet. Close the clerk’s account once the warrant is entered and the names compared.",
+    pass:{title:"The Account Is Closed",body:"The book is closed: twenty-two convictions reversed, £578 12s paid, and six of the hanged left out of the act."},
+    fail:{title:"Not Yet Closed",body:"Not yet. That answer takes one writer’s word for the record. Ask who wrote each paper, and whether he was there."},
+    onPass:function(){salW().done=true;},
+    q:[
+      /* Hale in Burr p. 413 */
+      {stim:"Hale: one physician “gave his opinion, that they were under an Evil Hand. This the Neighbours quickly took up, and concluded they were bewitched”.",
+       q:"What kind of evidence did the neighbours act on?",
+       o:["A physician’s opinion","A witness’s confession","A thing found in a wall","A search of the body"],a:0},
+      /* Hale p. 413; Calef p. 342; Parris in Burr p. 342 n. */
+      {stim:"Hale says the Indian man and his wife made the cake. Calef: “Mr. Parris's Indian Man and Woman made a Cake”.",
+       q:"What does Parris’s own church book add?",
+       o:["An English church member’s directions","Tituba’s own confession to making it","A physician’s order to bake it","The ministers’ advice to try it"],a:0},
+      /* W i p. 18 (page-checked) */
+      {stim:"Hathorne to Sarah Good, 1 March 1692: “Sarah Good do you not see now what you have done, why doe you not tell us the truth”.",
+       q:"What does the question take for granted?",
+       o:["That she had done it","That she was a stranger","That the children were well","That she could not hear"],a:0},
+      /* Hale in Burr p. 415; Calef in Burr p. 343 */
+      {stim:"Hale gives four reasons Tituba’s confession was believed. Calef reports her later account: “her Master did beat her and otherways abuse her, to make her confess”.",
+       q:"Which of the two writers was there?",
+       o:["Hale, who questioned her","Calef, who printed papers","Both, at the examination","Neither one of them"],a:0},
+      /* W i pp. 41-42 (page-checked); Burr pp. 153 n., 342 n.; Upham */
+      {stim:"The complaint of 29 February: “Titibe an Indian Woman Servant of mr. Saml Parris”. Burr, in 1914, guessed Barbados; Upham, in 1867, New Spain.",
+       q:"Where did Tituba come from, by the records of 1692?",
+       o:["They do not say","Barbados, as Burr says","New Spain, as Upham says","Africa, as the court says"],a:0},
+      /* W i p. 58 (page-checked; Putnam and Cheever's report) */
+      {stim:"March 1692, of Martha Corey: “shee told us that shee did not thinke that there were any witches”.",
+       q:"How do we have these words?",
+       o:["Two visitors reported them","She wrote them herself","A judge heard them at trial","Lawson printed them as hers"],a:0},
+      /* Lawson in Burr p. 155 */
+      {stim:"Lawson, 21 March: the afflicted were “Four Married Women … three Maids … three Girls from 9 to 12 Years of Age”.",
+       q:"Is “the girls” an accurate name for them?",
+       o:["No; most were women","Yes; all were girls","Yes; all were twelve","No; most were men"],a:0},
+      /* W i p. 84 (page-checked) */
+      {stim:"Hathorne to Rebecca Nurse: “What uncertainty there may be in apparitions I know not yet this with me strikes hard upon you”.",
+       q:"What did he do with the doubt?",
+       o:["Named it, then went on","Stopped the examination","Sent for the ministers","Freed her on the spot"],a:0},
+      /* Calef in Burr p. 353 */
+      {stim:"Alden’s narrative: asked how she knew it was Alden, whom she had never seen, the accuser “said, the Man told her so”.",
+       q:"What kind of evidence is that?",
+       o:["Hearsay","An eyewitness","A confession","A thing found"],a:0},
+      /* W ii p. 212 (page-checked) */
+      {stim:"The county’s account: “18 pound of iron yt was prest from Isack Little: Alle for feetters for ye prisiners at a 4d a pound”.",
+       q:"What did that iron cost the county?",
+       o:["Six shillings","Four shillings","Eighteen shillings","Four pence"],a:0},
+      /* Mather in Burr pp. 223-229; Cases, Postscript, item VI (page-checked) */
+      {stim:"Against Bridget Bishop: her spectre, the look and touch, a confessor, old quarrels, poppets, a search. The Return’s item VI named two of these.",
+       q:"Which two did the ministers say were not enough?",
+       o:["Spectre, and look and touch","The poppets and the search","The confessor and quarrels","The quarrels and poppets"],a:0},
+      /* Cases, Postscript, items VI and VIII (page-checked); Calef in Burr p. 357 */
+      {stim:"The Return, 1692: evidence “ought certainly to be more considerable, than barely the Accused Persons being Represented by a Spectre”; and “the speedy and vigorous Prosecution”.",
+       q:"Which advice did the court act on?",
+       o:["The speedy prosecution","The caution on spectres","Neither of them","Both of them equally"],a:0},
+      /* Calef in Burr pp. 357-358 */
+      {stim:"At Good’s trial a witness was caught out over a broken knife and “bidden by the Court not to tell lyes”.",
+       q:"What did the court do with her then?",
+       o:["Kept her as a witness","Sent her to prison","Struck out her evidence","Sent her home"],a:0},
+      /* Calef in Burr pp. 358-359 (page-checked) */
+      {stim:"Thomas Fisk, foreman: “When the Verdict not Guilty was, the honoured Court was pleased to object against it.”",
+       q:"Why did the jury change its verdict on Rebecca Nurse?",
+       o:["Her silence about her words","New witnesses came forward","She confessed at the bar","The governor ordered it"],a:0},
+      /* Calef in Burr pp. 367, 374 */
+      {stim:"Calef: “not one of them that confessed their own guilt, and abode by their Confession were put to Death”. Samuel Wardwell confessed, then denied it.",
+       q:"What happened to Wardwell?",
+       o:["He was hanged","He was freed","He was pardoned","He escaped"],a:0},
+      /* Calef in Burr p. 375 (page-checked) */
+      {stim:"The Andover women: “they knew it, and we knew it, and they knew that we knew it, which made us think that it was so”.",
+       q:"What pressure does this describe?",
+       o:["Being told they were guilty","Their own wish to be famous","A judge reading their letters","Their neighbours’ old quarrels"],a:0},
+      /* Calef in Burr p. 368 */
+      {stim:"Mary Easty, condemned: “I Petition to your Honours not for my own Life”.",
+       q:"What did she ask the judges for?",
+       o:["To examine the confessors","To spare her own sister","To set her husband free","To put off her trial"],a:0},
+      /* Brattle in Burr p. 185; Calef in Burr p. 373 */
+      {stim:"Brattle, October 1692: “seven more are condemned”. Calef: “Eight more condemned”.",
+       q:"What should a museum label do with the counts?",
+       o:["Give both, with their writers","Add the two of them together","Keep only the larger one","Keep only the earlier one"],a:0},
+      /* Sewall i p. 364 (page-checked); Calef in Burr p. 366 */
+      {stim:"Giles Corey would not agree to be tried. He was pressed to death for refusing, 19 September 1692 (Sewall). Calef prints another day.",
+       q:"What should a historian write of the date?",
+       o:["Both, each with its writer","Only Sewall’s, a judge’s","Only Calef’s, the printed one","Neither, as they disagree"],a:0},
+      /* Calef in Burr p. 382 (page-checked: the court's answer as Calef reports it); Phips in Burr p. 201 */
+      {stim:"January 1693: asked what the spectre evidence was worth, the court answered, as Calef reports it, “as much as of Chips in Wort”.",
+       q:"What followed at the trials?",
+       o:["Nearly all were cleared","Every one was found guilty","The trials stopped a year","Spectres were the main proof"],a:0},
+      /* Sewall i p. 445 (page-checked) */
+      {stim:"Samuel Sewall, a judge, 1697: he “Desires to take the Blame and shame of it, Asking pardon of men”.",
+       q:"What does this show about the court’s judges?",
+       o:["At least one asked pardon","None ever spoke of it","All of them apologised","The governor punished them"],a:0},
+      /* W ii p. 218 (page-checked); Calef in Burr pp. 356-367 */
+      {stim:"The act of 1711 named twenty-two people, their convictions “null and void”. Calef names nineteen who were hanged.",
+       q:"Whom did the act leave out?",
+       o:["Six of the hanged","All the confessors","Giles Corey","Every woman"],a:0},
+      /* Cases p. 66 (page-checked; the rest of the page told) */
+      {stim:"Increase Mather, 1693: “It were better that Ten Suspected Witches should escape, than that one Innocent Person should be Condemned.”",
+       q:"Did he doubt that witches existed?",
+       o:["No; only the evidence","Yes; he doubted witches","Yes; he called it fraud","No; he praised the court"],a:0}]},
+  ready:function(){
+    const w=salW();
+    return (w.day>=SAL_DAYS.length-1&&w.did.closed)?{ok:true,missing:[]}:{ok:false,missing:["the warrant entered and the names compared"]};
+  },
+  targets:collectInsights(SAL_NPCS), unlocks:[]
+};
+
 const CHAPTERS=[
   /* Percy: "The six and twentieth day of Aprill, about foure a clocke in the
      morning, wee descried the Land of Virginia." The ships stand into the bay at
@@ -41008,9 +42361,37 @@ const CHAPTERS=[
      return null; },
    /* SC Stat. vii pp. 397, 399 (the act of 1740, page-checked); CRNC ii p. 178 (Craven, 1715);
       CRG i p. 57 (the repeal; the calendar, addendum dispute 36) */
-   end:{head:"Durante Vita — Complete",yr:"Chapter XIV · 1741",nextWorld:null,
+   end:{head:"Durante Vita — Complete",yr:"Chapter XIV · 1741",nextWorld:"ch15",nextLabel:"No Infallible Proof — Chapter XV",
      body:"<p>South Carolina, 1740: “negroes and Indians”, “free Indians in amity” excepted, are “absolute slaves” and “chattels personal”; a slave who struck a white person examining him “may be lawfully killed”, lawmakers wrote. In 1715 Craven had armed “two hundred stout negro men”.</p>"+
        "<p>Georgia gave way: from 1 January 1750 (Old Style; 1751 in our calendar), “four Male Negroes” per armed white servant.</p>"}},
+  {n:"XV",yr:"1692–1711",t:"No Infallible Proof",d:"Salem Village, Salem, Andover and Boston — February 1692 to December 1711",
+   ready:true,world:"ch15",pace:2.5,near:9,
+   /* the content note and "what students bring" (record, "Content and framing"; CH15-DESIGN): the
+      opening card says once what the record supports on burning and on who decided */
+   intro:function(){ return "Salem Village, 1692. You may know “they burned the witches” and “hysterical girls”. No one was burned: nineteen were hanged and one man was pressed to death. Magistrates, judges and ministers made every decision. Deaths, prisons, forced confessions, period words: in the sources’ words, none shown."; },
+   obj:function(){ return "Live eight scenes, 1692 to 1711. In each, sort what was offered as evidence, and keep the Evidence Book. Then close the clerk’s account."; },
+   goals:function(){
+     const w=salW(), need=salNeed();
+     return [
+       {t:"Live the eight scenes ("+(w.day+1)+" of "+SAL_DAYS.length+")",done:w.day>=SAL_DAYS.length-1&&!!w.did.closed},
+       {t:need?SAL_DUTY[need]:"Go on",done:!need},
+       {t:"Ask Samuel Parris, John Hathorne, Thomas Fisk, Mary Easty and Samuel Sewall",done:SAL_NPCS.every(function(n){return npcDone(n.id);}),opt:true},
+       {t:"Close the clerk’s account",done:!!w.done,goal:true,locked:!(w.day>=SAL_DAYS.length-1&&w.did.closed)}
+     ]; },
+   status:function(){ const w=salW(), sd=salDay(), need=salNeed();
+     if(w.done)return "Chapter complete";
+     if(w.did.closed)return "1711 · the clerk’s account is waiting";
+     return sd.date.split(" — ")[0]+" · "+(need?SAL_DUTY[need].charAt(0).toLowerCase()+SAL_DUTY[need].slice(1):"go on when you are ready"); },
+   next:function(){ const w=salW(), need=salNeed();
+     if(need){const c=findSpot(function(it){return it.action==="sal"&&it.data&&it.data.kind===need;});if(c)return {it:c,why:"what the day asks"};}
+     const o=findSpot(function(it){return it.id==="next"||it.id==="record";});
+     if(o)return {it:o,why:w.did.closed?"the chapter ends here":"the next date"};
+     return null; },
+   /* Calef in Burr p. 388 (page-checked); Upham ii p. 510 (page-checked); W ii p. 218 (page-checked).
+      The later acts naming the six (1957, 2001) were not read, so the card does not say them */
+   end:{head:"No Infallible Proof — Complete",yr:"Chapter XV · December 1711",nextWorld:null,
+     body:"<p>The jurors, 1697: “we would none of us do such things again on such grounds”. Ann Putnam, 1706: “it was a great delusion of Satan that deceived me”.</p>"+
+       "<p>The act of 1711 declared the convictions “null and void”. Six of the hanged were not named in it.</p>"}},
 ];
 /* The title screen is shown before any world begins, so it needs painting once here.
    Safe at this point and not one line earlier: CHAPTERS is closed above. */
@@ -41102,6 +42483,17 @@ function toastMenu(m){$("adminMsg").textContent=m;}
    Add to the TOP of this array. The build stamp below it is generated. */
 const PATCH_NOTES=[
   {when:"28 November 2026 · latest",
+   head:"Chapter XV: No Infallible Proof",
+   lines:[
+     "<b>A new chapter: Salem, 1692, to the reckoning of 1711</b>",
+     "The minister’s house, the first examinations at Salem Village, the neighbours’ paper for Rebecca Nurse, the jail, the court and the ministers’ Return, Andover, Mary Easty’s petition, and Boston’s answer, from the fast of 1697 to the payments of 1711.",
+     "<b>A note for teachers</b>",
+     "This chapter includes hangings, a man pressed to death, prisons, forced confessions, an enslaved woman jailed, and period words. All of it is told in documents, with the writer named and the date given. None of it is drawn, and the game never goes to the place of execution.",
+     "<b>The Evidence Book</b>",
+     "In every scene, sort what was offered as evidence into kinds. The book keeps each kind, with what the record says was made of it. The comparison board gains two dated lines for Massachusetts Bay in 1692.",
+     "<b>Where to find it</b>",
+     "Pass Chapter XIV’s muster and its ending leads on to Chapter XV. If you passed it before today, Chapter XV is already open in the chapter list."]},
+  {when:"28 November 2026",
    head:"Chapter XIV: Durante Vita",
    lines:[
      "<b>A new chapter: Maryland, Carolina and Georgia, 1633 to 1739</b>",
@@ -42584,7 +43976,7 @@ updateInk();
    chased once per session; a failed or offline fetch does nothing at all; and the
    reload carries ?v= so it cannot be answered from the same cache that caused it.
    Existing query parameters are preserved, so ?admin survives an update. */
-const BUILD="20261128-1024";
+const BUILD="20261128-1217";
 (function(){
   try{
     if(!window.fetch||location.protocol==="file:")return;
