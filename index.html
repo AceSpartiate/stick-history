@@ -40568,7 +40568,8 @@ const SAL_DUTY={
   hear:"Hear Rebecca Nurse’s examination",sort2:"Sort the testimony",
   mittimus:"Enter the mittimus",iron:"Tally the smith’s iron bill",tally:"Read the tally",
   file:"File the evidence against Bridget Bishop",ret:"Lay the ministers’ Return over it",copy4:"Copy Thomas Fisk’s letter",
-  ride:"Ride for the afflicted",touch:"Watch the touch",sort5:"Sort the confessions",
+  /* review, 28 Nov: "the afflicted" in our voice goes in quotation marks (record, Content and framing) */
+  ride:"Ride for “the afflicted”",touch:"Watch the touch",sort5:"Sort the confessions",
   copy6:"Make the fair copy",check:"Check the court’s papers",count:"Read the counts",
   stop:"Read the governor’s letter",fast:"Go to the fast",ledger:"Enter the warrant",names:"Compare the names"};
 function salW(){
@@ -40627,7 +40628,8 @@ const SAL_NPCS=[
      choices:[
       {t:"What changed your mind?",wise:true,ink:8,
        reply:"“she being then at the Bar, but made no reply, nor interpretation of them; whereupon these words were to me a principal Evidence against her.”",
-       insight:{g:"known",b:"A Principal Evidence",s:"Salem, July 1692: the jury found Rebecca Nurse not guilty; the court objected; the jury found her guilty. She was hard of hearing, she wrote, and had not heard."}},
+       /* review, 28 Nov: was "and had not heard"; her declaration says none informed her "how the Court took up my words" (Calef in Burr p. 359) */
+       insight:{g:"known",b:"A Principal Evidence",s:"Salem, July 1692: the jury found Rebecca Nurse not guilty; the court objected; the jury found her guilty. Hard of hearing, she declared, no one told her how the court took her words."}},
       {t:"Were her words clear to you?",fair:true,ink:3,
        reply:"“I could not tell how to take her words, as an Evidence against her, till she had a further opportunity to put her Sense upon them.”"},
       {t:"So the jury decided alone.",wise:false,
@@ -40665,17 +40667,20 @@ function salSpeaker(id){
 /* ---- THE RECORD THAT OPENS EACH SCENE ---- each asks the chapter's question */
 const SAL_OPEN=[
   /* Upham (the firewood entry, his modernised text: told, not quoted); Hale in Burr p. 413 */
-  {t:"Salem Village",b:"<p>October 1691: Samuel Parris, the village minister, asked his church for firewood, his church book says. By February his household is afflicted.</p><p>What counted as evidence, and who decided?</p>"},
+  /* review, 28 Nov: was "asked his church"; the entry asks "the inhabitants" (Upham); "afflicted" was our word: now Hale's "sadly Afflicted", of a daughter and a niece (Burr p. 413) */
+  {t:"Salem Village",b:"<p>October 1691: Samuel Parris, the village minister, asked the villagers for firewood, his church book says. By February his daughter and niece are “sadly Afflicted” (Hale).</p><p>What counted as evidence, and who decided?</p>"},
   /* Whitmore, Capital Laws §2; W i pp. 41-42 */
   {t:"Ingersoll’s",b:"<p>Witchcraft had been a capital crime here since 1641. On 29 February four village men swore a complaint. You work at Nathaniel Ingersoll’s house.</p><p>What counted as evidence, and who decided?</p>"},
   /* Calef in Burr p. 343; Burr p. 359 */
   {t:"Church Members",b:"<p>March 1692: two church members are accused, Martha Corey and Rebecca Nurse, an old woman, hard of hearing. Her neighbours write a paper for her.</p><p>What counted as evidence, and who decided?</p>"},
   /* Calef in Burr p. 355; Mather in Burr p. 220 */
-  {t:"The Jail",b:"<p>April 1692. The jail fills. In these papers “the black Man” means the Devil; “he resembles an Indian”, Mather wrote. It never means Africans.</p><p>What counted as evidence, and who decided?</p>"},
+  /* review, 28 Nov: was "“he resembles an Indian”, Mather wrote"; Mather reports what the confessors say: "they generally say he resembles an Indian" (Burr p. 220) */
+  {t:"The Jail",b:"<p>April 1692. The jail fills. In these papers “the black Man” means the Devil; “they generally say he resembles an Indian”, Mather wrote. It never means Africans.</p><p>What counted as evidence, and who decided?</p>"},
   /* Calef in Burr pp. 348, 381 n. */
   {t:"The Court",b:"<p class=\"note\">Hangings and a body search: in documents, none shown.</p><p>May 1692: Governor Phips, come with a new charter, commissions a court. You work for its clerk, Stephen Sewall.</p><p>What counted as evidence, and who decided?</p>"},
   /* Calef in Burr pp. 371-372 */
-  {t:"Andover",b:"<p>Summer 1692. Joseph Ballard of Andover, his wife ill, sends to Salem Village for the afflicted. You go as his man.</p><p>What counted as evidence, and who decided?</p>"},
+  /* review, 28 Nov: "the afflicted" quoted in our voice (record, Content and framing) */
+  {t:"Andover",b:"<p>Summer 1692. Joseph Ballard of Andover, his wife ill, sends to Salem Village for “the afflicted”. You go as his man.</p><p>What counted as evidence, and who decided?</p>"},
   /* Calef in Burr pp. 366-368 */
   {t:"The Prison",b:"<p class=\"note\">Hangings and a man pressed to death: in documents, none shown.</p><p>September 1692. Mary Easty, condemned, writes to the judges. You make the fair copy.</p><p>What counted as evidence, and who decided?</p>"},
   /* Phips in Burr p. 197 */
@@ -40690,7 +40695,8 @@ const SAL_LOOKS=[
      priceCard("Samuel Parris, in his church book","March 1692","“by my Indian Man, who had his Directions from this our Sister Mary Sibly”")+"<p>Three writers. They disagree on who.</p>"],
    ["tituba","Tituba",34,24,"What the records call her",
      leafCard("The complaint of 29 February","1692","“Titibe an Indian Woman Servant of mr. Saml Parris”")+
-     leafCard("John Hale, who questioned her","written 1697","She said “her Mistress in her own Country was a Witch”, and that she herself was not.")+"<p>Where she came from, the records do not say. Historians disagree.</p>"]],
+     /* review, 28 Nov: was "John Hale, who questioned her"; Hale reports her words, and the record does not say he put the questions (Burr p. 414) */
+     leafCard("John Hale, reporting her","written 1697","She said “her Mistress in her own Country was a Witch”, and that she herself was not.")+"<p>Where she came from, the records do not say. Historians disagree.</p>"]],
   /* W i p. 45; Drake iii p. 188 (both page-checked); Hale in Burr p. 415; Calef in Burr p. 343 */
   [["printings","Two Printings",-34,24,"Tituba’s words, twice",
      priceCard("Woodward’s printing","1864","“they lay all upon me and they tell me if I will not hurt the children they will hurt me”")+
@@ -40701,7 +40707,8 @@ const SAL_LOOKS=[
   /* W i p. 58 (page-checked; Putnam and Cheever's report); Lawson in Burr p. 156 */
   [["corey","Martha Corey",-34,24,"Doubt, and scorn",
      leafCard("Edward Putnam and Ezekiel Cheever, reporting her","March 1692","“shee told us that shee did not thinke that there were any witches”")+
-     "<p>In the same report she called the first three accused idle and slothful. Lawson wrote that she called the afflicted “poor, distracted Children”.</p>"]],
+     /* review, 28 Nov: "the afflicted" quoted in our voice (record, Content and framing) */
+     "<p>In the same report she called the first three accused idle and slothful. Lawson wrote that she called “the afflicted” “poor, distracted Children”.</p>"]],
   /* Calef in Burr pp. 347, 355; W i p. 145 (page-checked) */
   [["prayer","The Lord’s Prayer",-34,24,"A prayer said wrong",
      leafCard("Robert Calef","1700","An accused woman said “Deliver us from all Evil”. “This was lookt upon as if she Prayed against what she was now justly under.”")],
@@ -40742,13 +40749,14 @@ const SAL_KINDS2=["Character","Spectre","A mark"];
 const SAL_TRAY2=[
   /* Upham ii p. 272 (page-checked); Lawson in Burr pp. 154-156 */
   {t:"“we never had any cause or grounds to suspect her” (the neighbours’ paper, for Nurse)",k:0,why:"Character: neighbours who had known her for many years."},
-  {t:"“Look where Goodw. C sits on the Beam suckling her Yellow bird betwixt her fingers” (Abigail Williams, as Lawson heard)",k:1,why:"Spectre: a shape only the afflicted could see."},
-  {t:"When Corey bit her lip, the afflicted “produced the Marks” on their arms (Lawson)",k:2,why:"A mark: the body offered as proof, in the room."},
+  /* review, 28 Nov: "the afflicted" in our voice quoted, or given in Lawson's own words, "the persons afflicted" (Burr p. 156) */
+  {t:"“Look where Goodw. C sits on the Beam suckling her Yellow bird betwixt her fingers” (Abigail Williams, as Lawson heard)",k:1,why:"Spectre: a shape only “the afflicted” could see."},
+  {t:"When Corey bit her lip, “the persons afflicted were bitten on their armes and wrists and produced the Marks” (Lawson)",k:2,why:"A mark: the body offered as proof, in the room."},
   {t:"“She was a Gospel Woman: which Title she called her self by” (Lawson)",k:0,why:"Character: her own claim, as a church member."}];
 const SAL_KINDS4=["Spectre","Look/touch","Confessor","Quarrel","Object","Search"];
 /* Mather in Burr pp. 223-229; Calef in Burr p. 356 */
 const SAL_TRAY4=[
-  {t:"“the Shape of the Prisoner did oftentimes very grievously pinch them” (Mather)",k:0,why:"Spectre: the afflicted’s testimony of her shape."},
+  {t:"“the Shape of the Prisoner did oftentimes very grievously pinch them” (Mather)",k:0,why:/* review, 28 Nov: Mather's own term, not "the afflicted" unquoted (Burr p. 223) */"Spectre: “the Testimony of the Bewitched” about her shape."},
   {t:"“upon the Touch of her Hand upon them, when they lay in their Swoons, they would immediately Revive” (Mather)",k:1,why:"Look and touch: fits that changed at her touch."},
   {t:"Deliverance Hobbs “affirmed, that this Bishop was at a General Meeting of the Witches” (Mather)",k:2,why:"Confessor: one who had confessed, naming her."},
   {t:"Samuel Gray’s testimony of “about fourteen years ago” (Mather)",k:3,why:"Old quarrel: Gray later called it “wholly groundless”, Calef wrote."},
@@ -40763,11 +40771,12 @@ const SAL_RET=[
   {t:"The old quarrel: Samuel Gray",k:1,why:"Item VI does not name old quarrels."},
   {t:"The object: poppets in the wall",k:1,why:"Item VI does not name things found."},
   {t:"The search of her body",k:1,why:"Item VI does not name the search."}];
-const SAL_KINDS5=["The afflicted","Examiners","Family"];
+/* review, 28 Nov: "the afflicted" quoted in our voice (record, Content and framing) */
+const SAL_KINDS5=["“The afflicted”","Examiners","Family"];
 /* the Andover women's paper, Calef in Burr pp. 374-375; Calef pp. 375-376; Brattle p. 171 */
 const SAL_TRAY5=[
   {t:"“we were blindfolded, and our hands were laid upon the afflicted persons”",k:1,why:"The examiners: Brattle called the touch “this method of the Justices”."},
-  {t:"“they said they were well, and that we were guilty of afflicting of them”",k:0,why:"The afflicted, in their fits, named the women."},
+  {t:"“they said they were well, and that we were guilty of afflicting of them”",k:0,why:"“The afflicted”, in their fits, named the women."},
   {t:"“our nearest and dearest Relations … out of tender love and pitty perswaded us to confess”",k:2,why:"Family: “apprehending that there was no other way to save our lives”."},
   {t:"“no other than what was suggested to us by some Gentlemen”",k:1,why:"The examiners: the confession was “suggested”, the women wrote."},
   {t:"Examinations “many hours together … till the accused were wearied out” (Calef)",k:1,why:"The examiners, by Calef’s account: long standing, and want of sleep."}];
@@ -40815,14 +40824,17 @@ const SAL_COPY6=[
 const SAL_BOOK_HEAD=["February 1692 · the parsonage","March 1692 · the first examinations","March 1692 · Corey and Nurse",
   "April and May 1692 · the jail","June and July 1692 · the court","Summer 1692 · Andover","Autumn 1692 · the prison","1692 to 1711 · Boston"];
 const SAL_BOOK=[
+  /* review, 28 Nov: the cake was "Doubted"; Parris did not doubt it, he condemned it as "diabolical Means" (Burr p. 342 n.) */
   ["Opinion: a physician’s “Evil Hand”. Accepted: the neighbours “concluded they were bewitched” (Hale).",
    "Observation: the fits, seen in the house. The ministers “feared the hand of Satan” (Hale).",
-   "Test: a cake baked to find the witch. Doubted: Parris called it “diabolical Means”."],
-  ["A look: the afflicted fell into fits when the accused looked at them. Accepted by the magistrates (Cheever’s record).",
+   "Test: a cake baked to find the witch. Condemned: Parris called it “diabolical Means”."],
+  /* review, 28 Nov: "the afflicted" quoted in our voice (record, Content and framing) */
+  ["A look: “the afflicted” fell into fits when the accused looked at them. Accepted by the magistrates (Cheever’s record).",
    "Confession: Tituba’s. Believed: “the success of Tituba's confession encouraged those in Authority” (Hale)."],
   ["Character: neighbours signed for Rebecca Nurse. Not enough: she was held for trial (Calef).",
    "Spectre: a yellow bird on the beam. Doubted, then set aside: “What uncertainty there may be in apparitions I know not”."],
-  ["A complaint: enough to jail. “About a Hundred” were in prison by the end of May (Calef).",
+  /* review, 28 Nov: was "“About a Hundred”"; Calef prints "about a Hundred" (Burr p. 355) */
+  ["A complaint: enough to jail. By the end of May “about a Hundred” were in prison (Calef).",
    "Hearsay: “the Man told her so”. Accepted: Alden was held fifteen weeks (his narrative)."],
   ["Spectre: not enough alone, the ministers advised, “than barely the Accused Persons being Represented by a Spectre”.",
    "Look and touch: “no infallible proof of guilt”, in Calef’s summary of the Return.",
@@ -41042,7 +41054,8 @@ function salAct(d){
   if(d.kind==="hear"){
     /* W i p. 84 (page-checked); Lawson in Burr p. 159 */
     salQuiz("Salem Village · 24 March 1692","Uncertainty in apparitions",
-      leafCard("Her examination","24 March 1692","Hathorne: “What uncertainty there may be in apparitions I know not yet this with me strikes hard upon you”. Nurse: “I am as clear as the child unborn.”")+
+      /* review, 28 Nov: the two lines were reversed; on the page Nurse's "clear as the child unborn" comes before Hathorne's reply (W i p. 84) */
+      leafCard("Her examination","24 March 1692","Nurse: “I am as clear as the child unborn.” Hathorne: “What uncertainty there may be in apparitions I know not yet this with me strikes hard upon you”.")+
       "<p>Lawson, outside, heard “such an hideous scrietch and noise”. What did Hathorne do with his doubt?</p>",
       [["Named it, then pressed on","Pressed on","<p>He said the uncertainty and set it aside in one breath. She was held for trial.</p>"],
        ["Stopped the examination","Not stopped","<p>He went on: “yet this with me strikes hard upon you”.</p>"],
@@ -41134,7 +41147,8 @@ function salAct(d){
   }
   /* 5 · andover */
   if(d.kind==="ride"&&!d.worked){
-    salWork(d,"tend",4,"Horse and man, sent up from Andover to fetch the afflicted from Salem Village.",{});
+    /* review, 28 Nov: "the afflicted" quoted in our voice (record, Content and framing) */
+    salWork(d,"tend",4,"Horse and man, sent up from Andover to fetch “the afflicted” from Salem Village.",{});
     return;
   }
   if(d.kind==="ride"){
@@ -41145,7 +41159,8 @@ function salAct(d){
     return;
   }
   if(d.kind==="touch"&&!d.worked){
-    salSee(d,5,"Andover’s meeting-house. After prayer, the accused are blindfolded and their hands laid on the afflicted.",[8,8,10],[-2,3,-10]);
+    /* review, 28 Nov: "the afflicted" quoted in our voice (record, Content and framing) */
+    salSee(d,5,"Andover’s meeting-house. After prayer, the accused are blindfolded and their hands laid on “the afflicted”.",[8,8,10],[-2,3,-10]);
     return;
   }
   if(d.kind==="touch"){
@@ -41155,7 +41170,8 @@ function salAct(d){
       "<p>How do we know what happened at the touch?</p>",
       [["From the women who were tested","The tested","<p>Their own signed paper. Brattle, a critic, called the touch “a superstitious method”.</p>"],
        ["From the justices’ own record","Not the justices","<p>The account here is the women’s, printed by Calef, a critic of the court.</p>"],
-       ["From the afflicted’s letters","Not theirs","<p>No paper by the afflicted is read here. The words are the six women’s.</p>"]],"touch");
+       /* review, 28 Nov: "the afflicted" unquoted in our voice; now "the accusers" (record, Content and framing) */
+       ["From the accusers’ own letters","Not theirs","<p>No paper by the accusers is read here. The words are the six women’s.</p>"]],"touch");
     return;
   }
   if(d.kind==="sort5"){
@@ -41204,7 +41220,8 @@ function salAct(d){
   /* 7 · boston */
   if(d.kind==="stop"){
     /* Phips in Burr p. 197; Cases p. 66 (page-checked; "VVitches" as Witches); the rest of the page told */
-    salQuiz("Boston · 1692 and 1693","It must fall",
+    /* review, 28 Nov: the title was "It must fall", Sewall's report of Phips (Burr p. 200 n.), which the page check did not see */
+    salQuiz("Boston · 1692 and 1693","The Court Stops",
       leafCard("Sir William Phips, to London","12 October 1692","“the Devill had taken upon him the name and shape of severall persons who were doubtless inocent … I have now forbidden the committing of any more”")+
       leafCard("Increase Mather, Cases of Conscience","1693","“It were better that Ten Suspected Witches should escape, than that one Innocent Person should be Condemned.”")+
       "<p>On the same page, Mather held that a witch proved by better evidence should still die. What did he doubt?</p>",
@@ -41214,7 +41231,8 @@ function salAct(d){
       function(){
         /* Calef in Burr p. 382 (page-checked: the court's answer as Calef reports it); Phips in Burr p. 201 */
         fortResult("Chips in Wort",leafCard("The Superior Court’s answer, as Calef reports it","January 1693","Asked what account to make of the spectre evidence: “as much as of Chips in Wort”.")+
-          "<p>Of fifty-two tried, three were found guilty, Phips wrote. He reprieved them.</p>",[]);});
+          /* review, 28 Nov: gave Phips's count alone; the record says give both: Calef, 30 ignoramus, 26 billa vera, 3 guilty (Burr p. 382); Phips, 52 tried, 3 (p. 201) */
+          "<p>Calef: thirty bills thrown out, twenty-six sent to trial, three found guilty. Phips: fifty-two tried, three guilty. The counts differ. Phips reprieved the three.</p>",[]);});
     return;
   }
   if(d.kind==="fast"&&!d.worked){
@@ -41439,7 +41457,8 @@ registerWorld("ch15",function(root){
       /* Andover: Mr. Bernard after prayer; the afflicted in their fits; three of the accused,
          blindfolded, their hands held out to them (the women's paper, Burr p. 375) */
       stand(crowdEq("gent",940,1692),X(0),Z(-21),0);bench2(crowdEq("gent",941,1692),5);
-      afflicted("annputnam@1692",X(-4),Z(-10),Math.PI*0.9,true);afflicted({},X(4),Z(-10.5),Math.PI*1.1);
+      /* review, 28 Nov: was Ann Putnam's look; the women's paper and Calef name none of the afflicted fetched to Andover (Burr pp. 372, 375) */
+      afflicted({},X(-4),Z(-10),Math.PI*0.9,true);afflicted({},X(4),Z(-10.5),Math.PI*1.1);
       [[-4,-7],[0,-7.5],[4,-7.5]].forEach(function(a){const f=salReach(salBlind(englishWoman(false)));
         f.position.set(X(a[0]),G(X(a[0]),Z(a[1])),Z(a[1]));f.rotation.y=Math.PI;root.add(bakeFigure(f));});
       [[-12,2,942],[12,2,943],[-8,3,944],[8,3,945]].forEach(function(a){bench(crowdEq(a[2]%2?"planter":"hand",a[2],1692),a[0],a[1]);});
@@ -41677,7 +41696,8 @@ CONTENT.ch15={
   reck:{seal:"accounts",kick:"The Clerk’s Account, 1711",title:"What Counted as Evidence?",
     frame:"Boston, December 1711. The money is paid. Before the book is closed, set down what the papers showed.",
     lockLine:"Not yet. Close the clerk’s account once the warrant is entered and the names compared.",
-    pass:{title:"The Account Is Closed",body:"The book is closed: twenty-two convictions reversed, £578 12s paid, and six of the hanged left out of the act."},
+    /* review, 28 Nov: was "twenty-two convictions reversed"; Giles Corey, one of the 22, was never tried; the act reverses "convictions, Judgments, or Attainders" (W ii p. 218) */
+    pass:{title:"The Account Is Closed",body:"The book is closed: twenty-two people named in the reversal, £578 12s paid, and six of the hanged left out of the act."},
     fail:{title:"Not Yet Closed",body:"Not yet. That answer takes one writer’s word for the record. Ask who wrote each paper, and whether he was there."},
     onPass:function(){salW().done=true;},
     q:[
@@ -41696,9 +41716,10 @@ CONTENT.ch15={
       /* Hale in Burr p. 415; Calef in Burr p. 343 */
       {stim:"Hale gives four reasons Tituba’s confession was believed. Calef reports her later account: “her Master did beat her and otherways abuse her, to make her confess”.",
        q:"Which of the two writers was there?",
-       o:["Hale, who questioned her","Calef, who printed papers","Both, at the examination","Neither one of them"],a:0},
+       /* review, 28 Nov: was "Hale, who questioned her"; the record has him there, not questioning (Burr pp. 414-415) */
+       o:["Hale, who was there","Calef, who printed papers","Both, at the examination","Neither one of them"],a:0},
       /* W i pp. 41-42 (page-checked); Burr pp. 153 n., 342 n.; Upham */
-      {stim:"The complaint of 29 February: “Titibe an Indian Woman Servant of mr. Saml Parris”. Burr, in 1914, guessed Barbados; Upham, in 1867, New Spain.",
+      {stim:"The complaint of 29 February: “Titibe an Indian Woman Servant of mr. Saml Parris”. Burr, in 1914, said Barbados; Upham, in 1867, New Spain.",/* review, 28 Nov: was "guessed"; Burr states it, "brought back with him from Barbadoes", citing nothing (Burr p. 342 n.) */
        q:"Where did Tituba come from, by the records of 1692?",
        o:["They do not say","Barbados, as Burr says","New Spain, as Upham says","Africa, as the court says"],a:0},
       /* W i p. 58 (page-checked; Putnam and Cheever's report) */
@@ -41706,7 +41727,8 @@ CONTENT.ch15={
        q:"How do we have these words?",
        o:["Two visitors reported them","She wrote them herself","A judge heard them at trial","Lawson printed them as hers"],a:0},
       /* Lawson in Burr p. 155 */
-      {stim:"Lawson, 21 March: the afflicted were “Four Married Women … three Maids … three Girls from 9 to 12 Years of Age”.",
+      /* review, 28 Nov: "the afflicted" quoted in our voice (record, Content and framing) */
+      {stim:"Lawson, 21 March: “the afflicted” were “Four Married Women … three Maids … three Girls from 9 to 12 Years of Age”.",
        q:"Is “the girls” an accurate name for them?",
        o:["No; most were women","Yes; all were girls","Yes; all were twelve","No; most were men"],a:0},
       /* W i p. 84 (page-checked) */
@@ -41735,7 +41757,8 @@ CONTENT.ch15={
        o:["Kept her as a witness","Sent her to prison","Struck out her evidence","Sent her home"],a:0},
       /* Calef in Burr pp. 358-359 (page-checked) */
       {stim:"Thomas Fisk, foreman: “When the Verdict not Guilty was, the honoured Court was pleased to object against it.”",
-       q:"Why did the jury change its verdict on Rebecca Nurse?",
+       /* review, 28 Nov: the key is Fisk's reason, not the whole jury's or the court's (Burr p. 359; hook 15, "in the foreman's words") */
+       q:"In the foreman’s words, why did the verdict on Rebecca Nurse change?",
        o:["Her silence about her words","New witnesses came forward","She confessed at the bar","The governor ordered it"],a:0},
       /* Calef in Burr pp. 367, 374 */
       {stim:"Calef: “not one of them that confessed their own guilt, and abode by their Confession were put to Death”. Samuel Wardwell confessed, then denied it.",
@@ -43978,7 +44001,7 @@ updateInk();
    chased once per session; a failed or offline fetch does nothing at all; and the
    reload carries ?v= so it cannot be answered from the same cache that caused it.
    Existing query parameters are preserved, so ?admin survives an update. */
-const BUILD="20261128-1223";
+const BUILD="20261128-1234";
 (function(){
   try{
     if(!window.fetch||location.protocol==="file:")return;
