@@ -11280,9 +11280,11 @@ function meters(){
   $("dlgProgress").textContent=askOut?"Asked out: "+reckReady()+" of "+reckNeed():"";
   /* left alone unless a beat has just paid out, in which case pick() has written
      the Ink into it and this must not stamp on the number */
+  /* Chapter XV, 28 Nov: Mary Easty was "He is speaking freely"; a woman asked is "she" */
+  const she=!!(dlg.npc&&dlg.npc.voice==="female");
   if(!dlg.paid)
-    $("dlgRapport").textContent=dlg.mistakes===0?"He is speaking freely":
-      dlg.mistakes===1?"He is guarded":"He is losing patience";
+    $("dlgRapport").textContent=dlg.mistakes===0?(she?"She is speaking freely":"He is speaking freely"):
+      dlg.mistakes===1?(she?"She is guarded":"He is guarded"):(she?"She is losing patience":"He is losing patience");
 }
 /* ========== WHY THESE CONVERSATIONS WERE TOO EASY ==========
    Reported from play: "it's too easy to navigate, and i think not complex enough.
@@ -40683,8 +40685,8 @@ const SAL_OPEN=[
 const SAL_LOOKS=[
   /* Hale in Burr pp. 413-414; Calef in Burr p. 342; Parris in Burr p. 342 n.; W i pp. 41-42 */
   [["cake","Three Accounts of a Cake",-34,24,"Who made the cake?",
-     priceCard("John Hale, who was there","1697","the Indian man and his wife, “without the knowledge of their Master or Mistress”, “had made a Cake, and baked it, to find out the Witch”")+
-     priceCard("Robert Calef, who was not","1700","“Mr. Parris's Indian Man and Woman made a Cake of Rye Meal … and Baked it in the Ashes, and as is said, gave it to the Dog”")+
+     priceCard("John Hale, who was there","1697","the minister’s enslaved man and his wife “afterwards confessed” they “had made a Cake, and baked it, to find out the Witch”")+
+     priceCard("Robert Calef, who was not","1700","“Mr. Parris's Indian Man and Woman made a Cake … and as is said, gave it to the Dog”")+
      priceCard("Samuel Parris, in his church book","March 1692","“by my Indian Man, who had his Directions from this our Sister Mary Sibly”")+"<p>Three writers. They disagree on who.</p>"],
    ["tituba","Tituba",34,24,"What the records call her",
      leafCard("The complaint of 29 February","1692","“Titibe an Indian Woman Servant of mr. Saml Parris”")+
@@ -40916,7 +40918,7 @@ function salCopy(kick,title,intro,rows,id,done){
     if(m.some(function(x){return x==null;})){toast("Choose a line for every row first.");setTimeout(function(){salCopy(kick,title,intro,rows,id,done);},50);return;}
     const slips=m.filter(function(x){return x!==0;}).length;
     if(slips){S.corrections=(S.corrections||0)+slips;incur("a slip in a copy");}
-    done("<p>"+(slips?"Look again at these:":"Every line as written.")+"</p>"+rows.filter(function(r,i){return m[i]!==0;}).map(function(r){return "<p>"+r.why+"</p>";}).join(""));}}]);
+    done("<p>"+(slips?"Look again at these.":"Every line as written.")+"</p>"+rows.filter(function(r,i){return m[i]!==0;}).map(function(r){return "<p>"+r.why+"</p>";}).join(""));}}]);
   rows.forEach(function(r,i){if(w.marks[id][i]!=null)$("sc"+i).textContent=tag(w.marks[id][i]);});
   document.querySelectorAll("#sickBody [data-sc]").forEach(function(b){
     b.onclick=function(){const i=+b.dataset.sc;w.marks[id][i]=+b.dataset.v;$("sc"+i).textContent=tag(w.marks[id][i]);saveGame();};});
@@ -41149,7 +41151,7 @@ function salAct(d){
   if(d.kind==="touch"){
     /* Calef in Burr pp. 374-375 (page-checked); Brattle in Burr p. 171 */
     salQuiz("Andover · 1692","The touch",
-      leafCard("Six Andover women, in a paper Calef printed","1692","“After Mr. Bernard had been at Prayer, we were blindfolded, and our hands were laid upon the afflicted persons … and then they said they were well, and that we were guilty of afflicting of them”.")+
+      leafCard("Six Andover women, in a paper Calef printed","1692","“we were blindfolded, and our hands were laid upon the afflicted persons … and then they said they were well, and that we were guilty of afflicting of them”.")+
       "<p>How do we know what happened at the touch?</p>",
       [["From the women who were tested","The tested","<p>Their own signed paper. Brattle, a critic, called the touch “a superstitious method”.</p>"],
        ["From the justices’ own record","Not the justices","<p>The account here is the women’s, printed by Calef, a critic of the court.</p>"],
@@ -41287,7 +41289,7 @@ function salHall(root,G){
   const g=new Geo(), wall=RGB(0x8a7050), wallD=RGB(0x5e4a34), floor=RGB(0x7a6448), beam=RGB(0x4e3c2a), win=RGB(0xe8e4d4), bench=RGB(0x6a5038);
   let lo=1e9, hi=-1e9;
   for(const x of [-X,0,X])for(const z of [Z0,cz,Z1]){const y=G(cx+x,z);lo=Math.min(lo,y);hi=Math.max(hi,y);}
-  for(let x=-X;x<X;x+=4)for(let z=Z0;z<Z1;z+=4){const gx=cx+x+2, gz=z+2;g.box(gx,G(gx,gz)-0.02,gz,4,0.1,4,shadeRGB(floor,0.9+srand(gx*0.7+gz)*0.14));}
+  for(let x=-X;x<X;x+=4)for(let z=Z0;z<Z1;z+=4){const gx=cx+x+2, gz=z+2;g.box(gx,G(gx,gz)+0.02,gz,4.04,0.36,4.04,shadeRGB(floor,0.9+srand(gx*0.7+gz)*0.14));}
   const wallBox=function(bx,bz,w,d){const B=new Geo();B.box(bx,(lo-1+hi+H)/2,bz,w,hi+H-lo+1,d,wall);
     B.shade(function(px,py){return 0.6+0.4*smooth01(lo,hi+H,py);});g.p.push.apply(g.p,B.p);g.c.push.apply(g.c,B.c);};
   wallBox(cx-X,(Z0+Z1)/2,0.8,Z1-Z0);wallBox(cx+X,(Z0+Z1)/2,0.8,Z1-Z0);wallBox(cx,Z0,2*X,0.8);wallBox(cx,Z1,2*X,0.8);
@@ -41671,7 +41673,7 @@ function updateSal(dt){
 CONTENT.ch15={
   people:SAL_PEOPLE,
   npcs:SAL_NPCS,
-  charter:{insight:{b:"No Infallible Proof"}},
+  charter:{counted:false,insight:{b:"No Infallible Proof"}},
   reck:{seal:"accounts",kick:"The Clerk’s Account, 1711",title:"What Counted as Evidence?",
     frame:"Boston, December 1711. The money is paid. Before the book is closed, set down what the papers showed.",
     lockLine:"Not yet. Close the clerk’s account once the warrant is entered and the names compared.",
@@ -41684,9 +41686,9 @@ CONTENT.ch15={
        q:"What kind of evidence did the neighbours act on?",
        o:["A physician’s opinion","A witness’s confession","A thing found in a wall","A search of the body"],a:0},
       /* Hale p. 413; Calef p. 342; Parris in Burr p. 342 n. */
-      {stim:"Hale says the Indian man and his wife made the cake. Calef: “Mr. Parris's Indian Man and Woman made a Cake”.",
+      {stim:"Hale says the minister’s enslaved man and his wife made the cake. Calef: “Mr. Parris's Indian Man and Woman made a Cake”.",
        q:"What does Parris’s own church book add?",
-       o:["An English church member’s directions","Tituba’s own confession to making it","A physician’s order to bake it","The ministers’ advice to try it"],a:0},
+       o:["A church member’s directions","Tituba’s confession to it","A physician’s order to bake","The ministers’ advice to try"],a:0},
       /* W i p. 18 (page-checked) */
       {stim:"Hathorne to Sarah Good, 1 March 1692: “Sarah Good do you not see now what you have done, why doe you not tell us the truth”.",
        q:"What does the question take for granted?",
@@ -43976,7 +43978,7 @@ updateInk();
    chased once per session; a failed or offline fetch does nothing at all; and the
    reload carries ?v= so it cannot be answered from the same cache that caused it.
    Existing query parameters are preserved, so ?admin survives an update. */
-const BUILD="20261128-1217";
+const BUILD="20261128-1223";
 (function(){
   try{
     if(!window.fetch||location.protocol==="file:")return;
