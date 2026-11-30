@@ -8333,7 +8333,7 @@ window.addEventListener("keydown",function(e){
    Firing ends it, which is what was asked for and is also the chapter's whole
    argument: the shot leaves you with an empty piece and your hands full, and
    getting the cursor back in your face is a fair way to be told so. */
-const AIM={on:false,ads:0,adsWant:0,pending:0,denied:false,byHold:false};
+const AIM={on:false,ads:0,adsWant:0,pending:0,denied:false,byHold:false,look:false,got:false,offAt:0};
 /* radians per pixel of mouse travel. 0.0021 puts a full turn at about three
    thousand pixels, which is the middle of the range every shooter ships at;
    leaning into the sights slows it by nearly half, because the view has narrowed
@@ -8383,7 +8383,7 @@ function setAim(on){
   }
 }
 function aimOn(){
-  AIM.pending=0;
+  AIM.pending=0;AIM.got=true;
   if(AIM.on)return;
   AIM.on=true;
   document.body.classList.add("aiming");
@@ -8392,16 +8392,21 @@ function aimOn(){
 function aimOff(){
   AIM.pending=0;
   AIM.byHold=false;   /* Esc, a tab-out or a modal all end the hold as far as we know */
+  AIM.look=false;     /* ...and the click-to-look, which the next click on the view restores */
   if(!AIM.on)return;
-  AIM.on=false;AIM.adsWant=0;
+  AIM.on=false;AIM.adsWant=0;AIM.offAt=performance.now();
   document.body.classList.remove("aiming");
   refreshGunUI();
 }
 function aimRefused(){
   /* Once, quietly, and then never ask again: clicking would otherwise do nothing
      at all on a browser that will not capture, and the piece could never be
-     fired. Falling back leaves exactly the controls that were there before. */
-  AIM.denied=true;aimOff();
+     fired. Falling back leaves exactly the controls that were there before.
+     EXCEPT on a browser that has already granted it this session: Chrome refuses a
+     new capture for about a second after Esc let go of the last one, and that is a
+     "not yet", not a "never" - the next click asks again. */
+  if(!AIM.got)AIM.denied=true;
+  aimOff();
 }
 /* the browser is the authority on whether the pointer is captured - Escape, a tab
    switch and a full-screen change all drop it without asking */
@@ -8439,7 +8444,13 @@ window.addEventListener("mousedown",function(e){
     return;
   }
   if(!AIM.on)return;
-  if(e.button===0){tryFire();e.preventDefault();}
+  if(e.button===0){
+    e.preventDefault();
+    /* with the cursor gone the green button cannot be clicked, so the click IS it -
+       unless there is a piece in your hands, when a click is a shot, as before */
+    if(!gunInHands()&&!paused&&activeSpot){doInteract();return;}
+    tryFire();
+  }
 });
 window.addEventListener("mouseup",function(e){
   if(e.button!==2)return;
@@ -8450,7 +8461,12 @@ window.addEventListener("mouseup",function(e){
 function updateAim(dt){
   /* asked and heard nothing back: treat silence as a refusal */
   if(AIM.pending&&performance.now()-AIM.pending>600)aimRefused();
-  if(AIM.on&&!aimEligible())setAim(false);
+  /* A capture taken to LOOK (a click on the view, or the right-button hold) lasts while
+     looking is allowed; one taken to AIM lasts while aiming is. Before 30 Nov this asked
+     only aimEligible, so without a loaded piece in your hands the right-button hold let
+     go of the cursor the very next frame - which is why dragging was the only way to look. */
+  const keep=aimEligible()||((AIM.look||AIM.byHold)&&lookEligible());
+  if(AIM.on&&!keep)setAim(false);
   const want=AIM.on?AIM.adsWant:0;
   AIM.ads+=(want-AIM.ads)*Math.min(1,dt*7.5);
   const r=$("reticle");
@@ -11139,6 +11155,13 @@ tLook.addEventListener("pointerup",function(e){
      the browser requires before it will hand over the cursor, and it means a
      stray click in the world can never discharge the piece at a colonist. */
   if(!AIM.on&&!AIM.denied&&aimEligible()){setAim(true);return;}
+  /* ---- CLICK THE VIEW TO LOOK (30 Nov) ----
+     Asked for: "so I don't have to hold the mouse down to change where I'm looking".
+     One click on the world hides the cursor and the view follows the mouse until Esc
+     (or a conversation, a document or the menu, which need the cursor and take it
+     back). F, or a click, uses whatever the green button offers. Drag-to-look stays
+     for a browser that will not hand the cursor over. */
+  if(!AIM.on&&!AIM.pending&&!AIM.denied&&!gunInHands()&&lookEligible()){AIM.look=true;setAim(true);return;}
   tryFire();
 });
 tLook.addEventListener("pointerdown",lookStart);
@@ -11191,6 +11214,11 @@ window.addEventListener("keydown",function(e){
   }
   const k=e.key.toLowerCase();
   if(k==="escape"){
+    /* Esc while the view has the mouse means "give me my cursor back", and only that.
+       Chrome lets go of the pointer itself; if the key reaches us too - before the
+       release, or just after it - it must not ALSO open the menu. */
+    if(AIM.on&&!GUN.active){setAim(false);return;}
+    if(performance.now()-AIM.offAt<300&&!anyModalOpen())return;
     if(GUN.active){closeDrill();setPaused(false);return;}
     if($("mDlg").classList.contains("on")){if(dlg&&dlg.canLeave!==false)leaveDialogue();return;}
     if($("mSteal").classList.contains("on")){stealCancel();return;}
@@ -42998,7 +43026,13 @@ function toastMenu(m){$("adminMsg").textContent=m;}
    list nobody finishes is a list nobody reads.
    Add to the TOP of this array. The build stamp below it is generated. */
 const PATCH_NOTES=[
-  {when:"30 November 2026, evening · latest",
+  {when:"30 November 2026, night · latest",
+   head:"Look without holding the mouse",
+   lines:[
+     "<b>Click the view to look</b>",
+     "One click in the world and the view follows the mouse, with no button held. Press <i>Esc</i> to get the cursor back. A click, or <i>F</i>, uses whatever the green button offers.",
+     "Conversations, documents and the menu give the cursor back on their own."]},
+  {when:"30 November 2026, evening",
    head:"A steady thirty",
    lines:[
      "<b>Even frames on slow computers</b>",
@@ -44366,11 +44400,11 @@ function updateControlText(){
   if(intro)intro.innerHTML=phone
     ? "Slide your <b>left thumb</b> to walk. Slide your <b>right thumb</b> to look around. "+
       "Pinch to zoom right in to first person. Tap the green button when it appears."
-    : "<b>W A S D</b> to walk, <b>Shift</b> to run. <b>Drag the mouse</b> or <b>Q</b> and <b>E</b> to look around. "+
+    : "<b>W A S D</b> to walk, <b>Shift</b> to run. <b>Click the view</b> to look around with the mouse, and <b>Esc</b> to stop. <b>Q</b> and <b>E</b> turn you too. "+
       "<b>Scroll</b> to zoom right in to first person. <b>F</b> to use whatever the green button offers. <b>Esc</b> for the menu.";
   if(hint)hint.innerHTML=phone
     ? "Left thumb walks \u00b7 right thumb looks \u00b7 pinch to zoom \u00b7 tap the green button"
-    : "W A S D to walk \u00b7 drag to look \u00b7 scroll to zoom \u00b7 <b>F</b> to use";
+    : "W A S D to walk \u00b7 click the view to look, Esc to stop \u00b7 scroll to zoom \u00b7 <b>F</b> to use";
 }
 $("layPhone").onclick=function(){setLayout("phone",true);};
 $("layPC").onclick=function(){setLayout("computer",true);};
@@ -44510,7 +44544,7 @@ updateInk();
    chased once per session; a failed or offline fetch does nothing at all; and the
    reload carries ?v= so it cannot be answered from the same cache that caused it.
    Existing query parameters are preserved, so ?admin survives an update. */
-const BUILD="20261130-1952";
+const BUILD="20261130-2039";
 (function(){
   try{
     if(!window.fetch||location.protocol==="file:")return;
