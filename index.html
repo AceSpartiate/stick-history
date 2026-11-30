@@ -5316,20 +5316,43 @@ function gradeRenderer(r){
    with its own onBeforeCompile (the ground's detail map) keeps its own and is left
    alone. Compiled only under USE_FOG: the world has fog and the portrait, wardrobe
    and menu canvases do not, so the panels describing a man are never mottled.
-   OFF on the low tier: the uniform is 0 and the branch skips the noise. */
+   OFF on the low tier: the uniform is 0 and the branch skips the noise.
+
+   30 Nov 2026, "still really laggy" on a work mini PC: THE GRAIN WAS THE BIGGEST COST IN
+   THE FRAME. Measured on a software rasteriser standing in for a weak GPU, Chapter I took
+   29 ms a frame before the 27 Nov visual pass and 47 after it, and compiling the grain out
+   alone brought it back to 30. Two octaves of 3D value noise are sixteen hashes and
+   seven mixes on every lit pixel - and the "off" on the low tier did not save it there,
+   because a branch on a uniform still paid for the code it skipped.
+   Now each octave is ONE texture read: a 256x256 table of random values whose green
+   channel is the red one shifted (37,17), so a single bilinear fetch gives two adjacent
+   z-slices and one mix finishes the trilinear blend (Quilez's trick). Same kind of noise,
+   same scale and the same mean; two fetches instead of sixteen hashes. */
 const GRAIN={value:0.12};
-const GRAIN_BY_TIER={high:0.12,medium:0.08,low:0};
+const GRAIN_TEX=(function(){
+  const N=256, h=new Uint8Array(N*N), d=new Uint8Array(N*N*4);
+  for(let i=0;i<N*N;i++)h[i]=Math.floor(srand(i*0.7311+5.3)*256);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const k=(y*N+x)*4;
+    d[k]=h[y*N+x];d[k+1]=h[((y+17)&255)*N+((x+37)&255)];d[k+2]=0;d[k+3]=255;
+  }
+  const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;
+  t.generateMipmaps=false;t.needsUpdate=true;
+  return t;
+})();
 THREE.MeshLambertMaterial.prototype.onBeforeCompile=function(sh){
   sh.uniforms.uGrain=GRAIN;
+  sh.uniforms.uGrainT={value:GRAIN_TEX};
   sh.vertexShader=sh.vertexShader
     .replace("#include <common>","#include <common>\nvarying vec3 vGrainP;")
     .replace("#include <begin_vertex>","#include <begin_vertex>\nvGrainP=transformed;");
   sh.fragmentShader=sh.fragmentShader
     .replace("#include <common>","#include <common>\nvarying vec3 vGrainP;\nuniform float uGrain;\n"+
-      "float gHash(vec3 p){p=fract(p*0.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}\n"+
+      "#ifdef USE_FOG\nuniform sampler2D uGrainT;\n"+
       "float gNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);\n"+
-      " return mix(mix(mix(gHash(i),gHash(i+vec3(1,0,0)),f.x),mix(gHash(i+vec3(0,1,0)),gHash(i+vec3(1,1,0)),f.x),f.y),\n"+
-      "  mix(mix(gHash(i+vec3(0,0,1)),gHash(i+vec3(1,0,1)),f.x),mix(gHash(i+vec3(0,1,1)),gHash(i+vec3(1,1,1)),f.x),f.y),f.z);}")
+      " vec2 uv=i.xy+vec2(37.0,17.0)*i.z+f.xy;vec2 rg=texture2D(uGrainT,(uv+0.5)/256.0).rg;\n"+
+      " return mix(rg.x,rg.y,f.z);}\n#endif")
     .replace("#include <color_fragment>","#include <color_fragment>\n"+
       "#ifdef USE_FOG\nif(uGrain>0.0){float gn=gNoise(vGrainP*0.33)*0.65+gNoise(vGrainP*1.3)*0.35;\n"+
       " diffuseColor.rgb*=1.0+uGrain*(gn*2.0-1.0);}\n#endif");
@@ -9807,20 +9830,38 @@ function enterWorld(id){
    Where the browser offers a GPU timer, a climb also has to fit in the frame first.
    "lower" and "lowest" are new. "lowest" also gives up MSAA, which the comment below
    explains is the last thing to go: it only applies when the renderer is made, so a
-   machine that reaches "lowest" gets it from its next visit. */
+   machine that reaches "lowest" gets it from its next visit.
+
+   ---- 30 Nov, later: A STEADY THIRTY ----
+   Still "really laggy" on the same mini PC, and "really bad" with a video playing on his
+   other monitor. A machine that cannot hold 60 does not show 45: it shows a run of 17 ms
+   and 33 ms frames in no pattern, and that unevenness is what reads as choppy - far more
+   than the rate itself. A video in another window shares the same GPU and the same
+   browser GPU process, so on that machine 60 was never coming back at any resolution.
+   So below "medium" every tier is PACED: the game draws on every other refresh, 30 even
+   frames a second, and does half the work - which also leaves the video its share.
+   "steady" is medium's picture at 30, the first thing given up, before any resolution;
+   a 30 that is held looks better than a 60 that is not. A paced tier climbs back to 60
+   only if the frame's own work (script plus GPU, where there is a timer) would fit.
+   The old guard that refused to drop when the GPU timer said "not us" is gone: a busy
+   machine is exactly the case a steady 30 is for. */
 const GFX={tier:"high",res:1,fx:1};
 const GFX_TIERS={
-  /* res: multiplier on the pixel budget.  fx: transparent-overdraw allowance. */
-  high:  {res:1.00, fx:1.00},
-  medium:{res:0.78, fx:0.65},
-  low:   {res:0.58, fx:0.40},
-  lower: {res:0.47, fx:0.30},
-  lowest:{res:0.38, fx:0.25, noAA:true}
+  /* res: multiplier on the pixel budget.  fx: transparent-overdraw allowance.
+     fps: drawn at 30 (every other 60Hz refresh).  tuft: share of grass tufts drawn.
+     grain: the surface grain's strength (GRAIN, below the lights). */
+  high:  {res:1.00, fx:1.00, tuft:1.00, grain:0.12},
+  medium:{res:0.78, fx:0.65, tuft:0.70, grain:0.08},
+  steady:{res:0.78, fx:0.65, tuft:0.70, grain:0.08, fps:30},
+  low:   {res:0.58, fx:0.40, tuft:0.40, grain:0, fps:30},
+  lower: {res:0.47, fx:0.30, tuft:0.28, grain:0, fps:30},
+  lowest:{res:0.38, fx:0.25, tuft:0.20, grain:0, fps:30, noAA:true}
 };
-const GFX_ORDER=["lowest","lower","low","medium","high"];
+const GFX_ORDER=["lowest","lower","low","steady","medium","high"];
+const PACE={t:0};
 /* "low" and anything under it: no grain, clouds, vignette or water ripples */
 function gfxLow(){return GFX_ORDER.indexOf(GFX.tier)<=GFX_ORDER.indexOf("low");}
-const GFX_KEY="stickhistory.gfx.v1", GFX_FAIL_DAYS=7;
+const GFX_KEY="stickhistory.gfx.v2", GFX_FAIL_DAYS=7;   /* v2: the ladder changed */
 const GFX_MEM=(function(){
   let m=null;
   try{m=JSON.parse(localStorage.getItem(GFX_KEY)||"null");}catch(e){}
@@ -9837,7 +9878,24 @@ function saveGfx(){
   if(GFX_PIN)return;
   try{localStorage.setItem(GFX_KEY,JSON.stringify({tier:GFX.tier,fail:GFX_MEM.fail}));}catch(e){}
 }
-(function(){const t=GFX_PIN||GFX_MEM.tier;
+/* A FIRST visit has no memory, and used to start at "high" on every machine - so the
+   opening cutscene, the first thing anyone sees, was the slowest minute on the weakest.
+   The GPU's name settles the obvious cases: software rendering starts at "lowest", and
+   the integrated and phone-class GPUs a school buys start at "steady". Anything else
+   starts at "high" and the watcher finds its level as before. */
+function gfxGuess(){
+  let n="";
+  try{
+    const c=document.createElement("canvas"), gl=c.getContext("webgl2")||c.getContext("webgl");
+    if(gl){const e=gl.getExtension("WEBGL_debug_renderer_info");
+      n=String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER));
+      const l=gl.getExtension("WEBGL_lose_context");if(l)l.loseContext();}
+  }catch(e){}
+  if(/swiftshader|llvmpipe|software|basic render/i.test(n))return "lowest";
+  if(/intel.*\b(u?hd) graphics|mali|powervr|adreno|vivante|videocore/i.test(n))return "steady";
+  return null;
+}
+(function(){const t=GFX_PIN||GFX_MEM.tier||gfxGuess();
   if(t){GFX.tier=t;GFX.res=GFX_TIERS[t].res;GFX.fx=GFX_TIERS[t].fx;}})();
 function setTier(t){
   if(!GFX_TIERS[t]||GFX.tier===t)return false;
@@ -9909,18 +9967,15 @@ function watchFrames(dt){
   if(dt>0.0005&&dt<0.25)FT.last=FT.last?(FT.last*0.9+(1/dt)*0.1):(1/dt);   /* a zero dt is not a frame rate */
   dt=Math.min(dt,0.25);
   FT.cool-=dt;
-  FT.sum+=dt;FT.n++;if(dt>FT_LATE)FT.late++;
-  if(FT.n<45||FT.sum<1.5)return;            /* ~1.5s of evidence before acting */
+  /* paced at 30, a frame is late when it missed its second refresh too */
+  const paced=!!GFX_TIERS[GFX.tier].fps, target=paced?1/30:1/60;
+  FT.sum+=dt;FT.n++;if(dt>(paced?0.045:FT_LATE))FT.late++;
+  if(FT.n<(paced?24:45)||FT.sum<1.5)return;  /* ~1.5s of evidence before acting */
   const avg=FT.sum/FT.n, lateF=FT.late/FT.n;
   FT.sum=0;FT.n=0;FT.late=0;FT.lateF=lateF;
   if(FT.cool>0||GFX_PIN)return;
   const i=GFX_ORDER.indexOf(GFX.tier);
-  /* Late frames that neither the GPU nor our own work explains - the GPU timer says under
-     7 ms and the frame's script and draw calls under 12 - are a cap from outside: a battery
-     saver holding Chrome to 30fps, a busy machine, a background tab. Fewer pixels would not
-     help, so nothing is given up, and nothing is marked failed. */
-  const capped=FT.gpu>0&&FT.gpu<7&&FT.cpu<12;
-  if((lateF>0.125||avg>1/50)&&!capped){     /* not holding the refresh: give up pixels */
+  if(lateF>0.125||avg>target*1.2){          /* not holding its rate: give something up */
     FT.good=0;
     GFX_MEM.fail[GFX.tier]=Date.now();
     if(i>0&&setTier(GFX_ORDER[i-1]))FT.cool=2;
@@ -9933,7 +9988,9 @@ function watchFrames(dt){
     if(FT.good>=6){
       FT.good=0;
       const up=GFX_ORDER[i+1];
-      const fits=!FT.gpu||FT.gpu*Math.pow((up?GFX_TIERS[up].res:1)/GFX.res,2)<10;
+      let fits=!FT.gpu||FT.gpu*Math.pow((up?GFX_TIERS[up].res:1)/GFX.res,2)<10;
+      /* from 30 back to 60 the whole frame has to fit in 16 ms with room to spare */
+      if(up&&paced&&!GFX_TIERS[up].fps)fits=fits&&FT.cpu<9&&FT.cpu+FT.gpu<13;
       if(up&&!GFX_MEM.fail[up]&&fits&&setTier(up))FT.cool=3;
       saveGfx();
     }
@@ -10416,9 +10473,14 @@ if(AUDIT&&window.console)setTimeout(function(){
 },2500);
 
 /* ========== MAIN LOOP ========== */
-function animate(){
+function animate(ts){
   requestAnimationFrame(animate);
   if(!renderer||!screens.scene.classList.contains("on"))return;
+  /* A STEADY THIRTY (see the tiers): on a paced tier, every other refresh is skipped
+     outright - nothing is advanced, so the next frame's delta covers both. The 4 ms of
+     slack keeps a 60Hz refresh's jitter from ever skipping two in a row. */
+  const fps=GFX_TIERS[GFX.tier].fps;
+  if(fps){const now=ts||performance.now();if(now-PACE.t<1000/fps-4)return;PACE.t=now;}
   /* RAW delta for the quality watcher and a clamped one for the simulation. The
      clamp exists so a hitch cannot teleport the player through a bulkhead, but it
      also means a machine running at 12fps reports 0.05 - i.e. 20fps - so
@@ -22316,7 +22378,7 @@ function liveGroundCol(x,z){
 }
 /* one owner for what the tier changes here: how many tufts are drawn, and the water's ripples */
 function liveTier(){
-  const k=GFX.tier==="lowest"?0.2:GFX.tier==="lower"?0.28:GFX.tier==="low"?0.4:GFX.tier==="medium"?0.7:1;
+  const k=GFX_TIERS[GFX.tier].tuft;
   for(const m of LIVE.inst)m.count=Math.floor((m.userData.n||0)*k);
   for(const w of LIVE.water){const u=w.material&&w.material.userData.u;if(u)u.uQ.value=gfxLow()?0:1;}
 }
@@ -25637,7 +25699,7 @@ function applyLook(){
    frame). Called by setTier and by applyLook. */
 function tierLook(){
   const low=gfxLow();
-  GRAIN.value=GRAIN_BY_TIER[GFX.tier]||0;
+  GRAIN.value=GFX_TIERS[GFX.tier].grain;
   if(CLOUDS)CLOUDS.visible=!low;
   const v=document.getElementById("vig");
   if(v){v.style.visibility=low?"hidden":"";v.style.opacity=String(LOOK_NOW.vig);}
@@ -42936,7 +42998,16 @@ function toastMenu(m){$("adminMsg").textContent=m;}
    list nobody finishes is a list nobody reads.
    Add to the TOP of this array. The build stamp below it is generated. */
 const PATCH_NOTES=[
-  {when:"30 November 2026 · latest",
+  {when:"30 November 2026, evening · latest",
+   head:"A steady thirty",
+   lines:[
+     "<b>Even frames on slow computers</b>",
+     "A computer that cannot keep up with 60 frames a second now draws a steady 30 instead of an uneven mix, which looks much smoother. It also leaves room for a video playing in another window.",
+     "<b>A lighter surface grain</b>",
+     "The fine grain on walls and ground now costs the graphics chip a fraction of what it did, and looks the same.",
+     "<b>A better first guess</b>",
+     "On a first visit, a computer with a basic graphics chip starts on a lighter setting instead of the highest."]},
+  {when:"30 November 2026",
    head:"Smoother on slower computers",
    lines:[
      "<b>Fewer stutters</b>",
@@ -44439,7 +44510,7 @@ updateInk();
    chased once per session; a failed or offline fetch does nothing at all; and the
    reload carries ?v= so it cannot be answered from the same cache that caused it.
    Existing query parameters are preserved, so ?admin survives an update. */
-const BUILD="20261130-1803";
+const BUILD="20261130-1952";
 (function(){
   try{
     if(!window.fetch||location.protocol==="file:")return;
