@@ -4262,6 +4262,7 @@ function buildFigure(eq,opt){
      lets a man be turned to face his work AND bent over it without the two rotations
      fighting each other over Euler order. */
   wrap.userData.parts.body=inner;
+  if(!(opt&&opt.noMerge))figMerge(inner);
   return wrap;
 }
 /* ---- EXPRESSIONS A SCENE CAN SWITCH ----
@@ -4324,11 +4325,12 @@ function bakeFigure(fig){
     /* the small parts marked fine as they were made are left out: the baked man is the
        crowd figure, the same one buildFigure(eq,{lod:1}) would have built */
     const F=o.geometry.userData&&o.geometry.userData.fine;
+    const at=figVertWorld(o);
     let fi=0;
     for(let t=0;t<pa.count/3;t++){
       if(F){while(fi<F.length&&t>=F[fi+1])fi+=2; if(fi<F.length&&t>=F[fi])continue;}
       for(let i=t*3;i<t*3+3;i++){
-        v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);
+        at(pa,i,v);
         P.push(v.x,v.y,v.z);
         if(ca)C.push(ca.getX(i),ca.getY(i),ca.getZ(i)); else C.push(1,1,1);
       }
@@ -4340,6 +4342,160 @@ function bakeFigure(fig){
   g.computeVertexNormals();
   return new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));
 }
+/* ========== ONE DRAW CALL A MAN (30 Nov 2026) ==========
+   Measured for the "so laggy" report from a work mini PC, with the CPU slowed six times to
+   stand in for it: Chapter II drew 432 calls a frame, and its 84 articulated people were
+   about 400 of them - twelve to fifteen little meshes each, one per joint, each its own
+   draw. Hiding them took the frame from 21 ms to 13. Baking (above) is no answer for a
+   man who moves, so this keeps the joints and merges the MESHES.
+
+   Every vertex-coloured part of a man is copied into one geometry, in the inner group's
+   space as it stands when he is built, and each vertex remembers which joint carried it
+   (aBone). The vertex shader moves it by that joint's matrix: how far the joint has
+   travelled since the build, in the man's own space. One joint per vertex and no
+   blending, because every part was rigid on its joint already - so the picture is the
+   one the separate meshes drew, at one draw call for the body and one for the head.
+
+   What stays a separate mesh, and why:
+     the HEAD - setExpression swaps its geometry, so it keeps a mesh of its own;
+     anything not plain vertex-coloured Lambert (a candle flame, a halo, spectacles);
+     anything hidden when he is built, and anything added later (tools, a cloak, a load).
+   The joints are untouched, so every pose, gesture and walk in the file still works by
+   rotating them. bakeFigure, flatShip and Box3 (planting a posed man on the ground, the
+   portrait's framing) read a merged man as he is POSED, through figVertWorld and the
+   expandByObject patch below. ?nomerge turns it off to compare. */
+const FIG_MERGE={on:!/[?&]nomerge\b/.test(location.search),bones:20,ok:null};
+/* 20 joints is 80 uniform vectors. WebGL2 guarantees 256; a WebGL1-only machine is
+   asked, and keeps the separate meshes if it has less than 200. */
+function figMergeOk(){
+  if(FIG_MERGE.ok!==null)return FIG_MERGE.ok;
+  let ok=false;
+  try{
+    const c=document.createElement("canvas");
+    let gl=c.getContext("webgl2");
+    if(gl)ok=true;
+    else{gl=c.getContext("webgl");ok=!!gl&&gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS)>=200;}
+    const lose=gl&&gl.getExtension("WEBGL_lose_context");if(lose)lose.loseContext();
+  }catch(e){ok=false;}
+  return FIG_MERGE.ok=ok;
+}
+/* one shader edit for every merged man, so they share one program */
+function figMergeCompile(sh){
+  THREE.MeshLambertMaterial.prototype.onBeforeCompile.call(this,sh);   /* the grain, first */
+  sh.uniforms.uBones=this.userData.uBones;
+  sh.vertexShader=sh.vertexShader
+    .replace("#include <common>","#include <common>\nattribute float aBone;\nuniform mat4 uBones[20];")
+    .replace("#include <beginnormal_vertex>","#include <beginnormal_vertex>\nmat4 fbM=uBones[int(aBone+0.5)];\nobjectNormal=mat3(fbM)*objectNormal;")
+    /* after the grain has taken its point, so the grain rides with the limb */
+    .replace("vGrainP=transformed;","vGrainP=transformed;\ntransformed=(fbM*vec4(transformed,1.0)).xyz;");
+}
+const FM_INV=new THREE.Matrix4(), FM_T=new THREE.Matrix4();
+/* each joint's move since the build, in the man's own space: inverse(inner) x joint x
+   inverse(joint at the build, relative to inner). Run only when the mesh is drawn. */
+function figMergeBones(){
+  const fm=this.userData.figMerge, U=fm.u.value;
+  FM_INV.copy(fm.inner.matrixWorld).invert();
+  for(let b=0;b<fm.bones.length;b++){
+    FM_T.multiplyMatrices(FM_INV,fm.bones[b].matrixWorld).multiply(fm.bindInv[b]);
+    FM_T.toArray(U,b*16);
+  }
+}
+function figMerge(inner){
+  if(!FIG_MERGE.on||!figMergeOk())return;
+  const head=inner.userData.head, skip=new Set();
+  if(head){if(head.mesh)skip.add(head.mesh);if(head.fx)head.fx.traverse(function(o){skip.add(o);});}
+  inner.updateMatrixWorld(true);
+  const invI=new THREE.Matrix4().copy(inner.matrixWorld).invert();
+  const bones=[], boneIx=new Map(), bySide={};
+  inner.traverse(function(o){
+    if(!o.isMesh||o.isInstancedMesh||skip.has(o)||!o.visible||!o.parent)return;
+    const m=o.material, g=o.geometry;
+    if(!m||Array.isArray(m)||!m.isMeshLambertMaterial||!m.vertexColors||m.transparent||m.map||m.opacity<1)return;
+    if(m.color.getHex()!==0xffffff||m.emissive.getHex()!==0)return;
+    if(m.onBeforeCompile!==THREE.MeshLambertMaterial.prototype.onBeforeCompile)return;
+    if(!g||g.index||!g.attributes.position||!g.attributes.color||!g.attributes.normal)return;
+    for(let p=o.parent;p!==inner;p=p.parent){if(!p||!p.visible)return;}   /* a hidden branch stays its own */
+    let b=boneIx.get(o.parent);
+    if(b===undefined){
+      if(bones.length>=FIG_MERGE.bones)return;
+      b=bones.length;boneIx.set(o.parent,b);bones.push(o.parent);
+    }
+    (bySide[m.side]=bySide[m.side]||[]).push({o:o,b:b});
+  });
+  if(!bones.length)return;
+  const bindInv=bones.map(function(j){
+    return new THREE.Matrix4().multiplyMatrices(invI,j.matrixWorld).invert();
+  });
+  const v=new THREE.Vector3(), nm=new THREE.Matrix3(), M=new THREE.Matrix4();
+  for(const side in bySide){
+    const list=bySide[side];
+    if(list.length<2)continue;                 /* nothing to save */
+    let n=0;for(const it of list)n+=it.o.geometry.attributes.position.count;
+    const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),A=new Float32Array(n);
+    const fine=[], pieces=[];
+    let k=0;
+    for(const it of list){
+      const o=it.o, ge=o.geometry, pa=ge.attributes.position, na=ge.attributes.normal, ca=ge.attributes.color;
+      M.multiplyMatrices(invI,o.matrixWorld);nm.getNormalMatrix(M);
+      const t0=k/3;
+      for(let i=0;i<pa.count;i++,k++){
+        v.fromBufferAttribute(pa,i).applyMatrix4(M);P[k*3]=v.x;P[k*3+1]=v.y;P[k*3+2]=v.z;
+        v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();N[k*3]=v.x;N[k*3+1]=v.y;N[k*3+2]=v.z;
+        C[k*3]=ca.getX(i);C[k*3+1]=ca.getY(i);C[k*3+2]=ca.getZ(i);A[k]=it.b;
+      }
+      const F=ge.userData&&ge.userData.fine;
+      if(F)for(let f=0;f<F.length;f++)fine.push(F[f]+t0);
+      if(!ge.boundingBox)ge.computeBoundingBox();
+      pieces.push({bone:o.parent,mat:o.matrix.clone(),box:ge.boundingBox.clone()});
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute("position",new THREE.BufferAttribute(P,3));
+    g.setAttribute("normal",new THREE.BufferAttribute(N,3));
+    g.setAttribute("color",new THREE.BufferAttribute(C,3));
+    g.setAttribute("aBone",new THREE.BufferAttribute(A,1));
+    if(fine.length)g.userData.fine=fine;
+    /* the sphere is the build pose's; a raised arm or a stoop reaches past it */
+    g.computeBoundingSphere();g.boundingSphere.radius*=1.35;
+    const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:+side});
+    mat.userData.uBones={value:new Float32Array(FIG_MERGE.bones*16)};
+    mat.onBeforeCompile=figMergeCompile;
+    const mesh=new THREE.Mesh(g,mat);
+    mesh.userData.figMerge={inner:inner,bones:bones,bindInv:bindInv,u:mat.userData.uBones,pieces:pieces};
+    mesh.onBeforeRender=figMergeBones;
+    for(const it of list){
+      it.o.parent.remove(it.o);
+      if(!SHARED.has(it.o.geometry))it.o.geometry.dispose();
+      it.o.material.dispose();
+    }
+    inner.add(mesh);
+  }
+}
+/* where a vertex of o is in the world, as posed - for a merged man, through his joint */
+function figVertWorld(o){
+  const fm=o.userData&&o.userData.figMerge;
+  if(!fm)return function(pa,i,v){return v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);};
+  const M=fm.bones.map(function(j,b){return new THREE.Matrix4().multiplyMatrices(j.matrixWorld,fm.bindInv[b]);});
+  const ab=o.geometry.attributes.aBone;
+  return function(pa,i,v){return v.fromBufferAttribute(pa,i).applyMatrix4(M[Math.round(ab.getX(i))]);};
+}
+/* Box3.setFromObject reads a geometry's box at the build pose; a merged man is boxed
+   piece by piece on his joints instead, exactly as the separate meshes were. Everything
+   else goes through three's own code. */
+(function(){
+  const base=THREE.Box3.prototype.expandByObject, bx=new THREE.Box3(), mx=new THREE.Matrix4();
+  THREE.Box3.prototype.expandByObject=function(object){
+    const fm=object.userData&&object.userData.figMerge;
+    if(!fm)return base.apply(this,arguments);
+    object.updateWorldMatrix(false,false);
+    for(const p of fm.pieces){
+      mx.multiplyMatrices(p.bone.matrixWorld,p.mat);
+      bx.copy(p.box).applyMatrix4(mx);this.union(bx);
+    }
+    const ch=object.children;
+    for(let i=0;i<ch.length;i++)this.expandByObject(ch[i]);
+    return this;
+  };
+})();
 /* ========== MOVEMENT: WEIGHT, A WALK, IDLES, TALK AND REACTIONS ==========
    Owner, 27 Nov: "people visibly do period work, not swaying or gimmicks". The figures pass
    gave the rig a spine, elbows and knees; until this pass nothing bent them.
@@ -9631,14 +9787,58 @@ function enterWorld(id){
    `bestPixelRatio` used to have a hard floor of 1.0, so on a 1366x768 Chromebook
    at devicePixelRatio 1 it always returned exactly 1 and there was no downward
    room at all. The floor is the tier's now. */
+/* ---- 30 Nov 2026: TWO MORE RUNGS, AND A TIER THAT IS REMEMBERED ----
+   Reported from a work mini PC: "so laggy", "choppy all the time". Three faults in the
+   old scaler, each enough on its own:
+   1. It dropped only below 45fps. A 60Hz screen cannot show 50fps: a frame that misses
+      the refresh waits for the next one, so 50fps is a run of 17 ms and 33 ms frames -
+      judder - and the scaler counted it as fine and stayed put.
+   2. It climbed after six seconds under 1/58, and on a 60Hz screen EVERY machine that
+      holds 60 reads under 1/58, however little room it has. So a machine that managed
+      60 on "medium" was promoted to "high", failed, dropped, recovered and was promoted
+      again, for ever: six smooth seconds, then several choppy ones, with a resize each
+      way. That is "choppy all the time" on any GPU near the line.
+   3. "low" was the floor, and a weak integrated GPU can need less than that.
+   Now: a frame is LATE when it takes over 22 ms (it missed a 60Hz refresh; a 50Hz
+   screen's 20 ms frames are not late). More than one late frame in eight gives up
+   pixels. A tier that has failed is not tried again for a week on this machine, and
+   the tier it settles on is remembered, so the next visit starts there instead of at
+   "high" (the opening cutscene used to be the slowest minute on every weak machine).
+   Where the browser offers a GPU timer, a climb also has to fit in the frame first.
+   "lower" and "lowest" are new. "lowest" also gives up MSAA, which the comment below
+   explains is the last thing to go: it only applies when the renderer is made, so a
+   machine that reaches "lowest" gets it from its next visit. */
 const GFX={tier:"high",res:1,fx:1};
 const GFX_TIERS={
   /* res: multiplier on the pixel budget.  fx: transparent-overdraw allowance. */
   high:  {res:1.00, fx:1.00},
   medium:{res:0.78, fx:0.65},
-  low:   {res:0.58, fx:0.40}
+  low:   {res:0.58, fx:0.40},
+  lower: {res:0.47, fx:0.30},
+  lowest:{res:0.38, fx:0.25, noAA:true}
 };
-const GFX_ORDER=["low","medium","high"];
+const GFX_ORDER=["lowest","lower","low","medium","high"];
+/* "low" and anything under it: no grain, clouds, vignette or water ripples */
+function gfxLow(){return GFX_ORDER.indexOf(GFX.tier)<=GFX_ORDER.indexOf("low");}
+const GFX_KEY="stickhistory.gfx.v1", GFX_FAIL_DAYS=7;
+const GFX_MEM=(function(){
+  let m=null;
+  try{m=JSON.parse(localStorage.getItem(GFX_KEY)||"null");}catch(e){}
+  if(!m||typeof m!=="object")m={};
+  if(!GFX_TIERS[m.tier])m.tier=null;
+  if(!m.fail||typeof m.fail!=="object")m.fail={};
+  const now=Date.now();
+  for(const k in m.fail)if(!(now-m.fail[k]<GFX_FAIL_DAYS*864e5))delete m.fail[k];
+  return m;
+})();
+/* ?gfx=low (or any tier) pins the tier for a test and leaves the memory alone */
+const GFX_PIN=(function(){const q=/[?&]gfx=(\w+)/.exec(location.search);return q&&GFX_TIERS[q[1]]?q[1]:null;})();
+function saveGfx(){
+  if(GFX_PIN)return;
+  try{localStorage.setItem(GFX_KEY,JSON.stringify({tier:GFX.tier,fail:GFX_MEM.fail}));}catch(e){}
+}
+(function(){const t=GFX_PIN||GFX_MEM.tier;
+  if(t){GFX.tier=t;GFX.res=GFX_TIERS[t].res;GFX.fx=GFX_TIERS[t].fx;}})();
 function setTier(t){
   if(!GFX_TIERS[t]||GFX.tier===t)return false;
   GFX.tier=t;GFX.res=GFX_TIERS[t].res;GFX.fx=GFX_TIERS[t].fx;
@@ -9687,37 +9887,85 @@ function updateDiag(dt){
   DIAG_T=0;
   const r=renderer.info.render, c=renderer.domElement;
   DIAG.textContent=
-    "fps "+(FT.last?FT.last.toFixed(0):"--")+"   tier "+GFX.tier+" (res x"+GFX.res+")\n"+
+    "fps "+(FT.last?FT.last.toFixed(0):"--")+"   tier "+GFX.tier+" (res x"+GFX.res+")"+(GFX_PIN?" pinned":"")+"\n"+
+    "late "+Math.round(FT.lateF*100)+"%   gpu "+(FT.gpu?FT.gpu.toFixed(1)+" ms":"n/a")+"   cpu "+FT.cpu.toFixed(1)+" ms"+
+      "   failed "+(Object.keys(GFX_MEM.fail).join(",")||"none")+"\n"+
     "draws "+r.calls+"   tris "+r.triangles+"\n"+
     "canvas "+c.width+"x"+c.height+"  dpr "+(window.devicePixelRatio||1).toFixed(2)+
       "  ratio "+renderer.getPixelRatio().toFixed(2)+"\n"+
     "build "+(typeof BUILD!=="undefined"?BUILD:"?")+"\n"+
     "gpu "+DIAG._gpu;
 }
-/* rolling frame time, and a tier that follows it */
-const FT={n:0,sum:0,cool:2.5,good:0,last:0};
+/* rolling frame time, and a tier that follows it (see TWO MORE RUNGS, above) */
+const FT={n:0,sum:0,late:0,cool:2.5,good:0,last:0,lateF:0,gpu:0,cpu:0,t0:0};
+const FT_LATE=0.022;          /* over 22 ms missed a 60Hz refresh */
 function watchFrames(dt){
+  FT.t0=performance.now();
   updateDiag(dt);
-  /* a hitch from a world build or a stall is not a frame rate; ignore the spike */
-  if(dt>0.25)return;
-  if(dt>0.0005)FT.last=FT.last?(FT.last*0.9+(1/dt)*0.1):(1/dt);   /* a zero dt is not a frame rate */
+  /* One spike - a world build, a stall - is not a frame rate, so it is clamped and counted
+     as one late frame among ninety. It used to be skipped outright, which meant a machine
+     that NEVER drew faster than four frames a second never measured anything and never
+     dropped a tier. */
+  if(dt>0.0005&&dt<0.25)FT.last=FT.last?(FT.last*0.9+(1/dt)*0.1):(1/dt);   /* a zero dt is not a frame rate */
+  dt=Math.min(dt,0.25);
   FT.cool-=dt;
-  FT.sum+=dt;FT.n++;
-  if(FT.n<90)return;                        /* ~1.5s of evidence before acting */
-  const avg=FT.sum/FT.n;
-  FT.sum=0;FT.n=0;
-  if(FT.cool>0)return;
+  FT.sum+=dt;FT.n++;if(dt>FT_LATE)FT.late++;
+  if(FT.n<45||FT.sum<1.5)return;            /* ~1.5s of evidence before acting */
+  const avg=FT.sum/FT.n, lateF=FT.late/FT.n;
+  FT.sum=0;FT.n=0;FT.late=0;FT.lateF=lateF;
+  if(FT.cool>0||GFX_PIN)return;
   const i=GFX_ORDER.indexOf(GFX.tier);
-  if(avg>1/45){                             /* cannot hold 45fps: give up pixels */
+  /* Late frames that neither the GPU nor our own work explains - the GPU timer says under
+     7 ms and the frame's script and draw calls under 12 - are a cap from outside: a battery
+     saver holding Chrome to 30fps, a busy machine, a background tab. Fewer pixels would not
+     help, so nothing is given up, and nothing is marked failed. */
+  const capped=FT.gpu>0&&FT.gpu<7&&FT.cpu<12;
+  if((lateF>0.125||avg>1/50)&&!capped){     /* not holding the refresh: give up pixels */
     FT.good=0;
-    if(i>0&&setTier(GFX_ORDER[i-1]))FT.cool=4;
-  } else if(avg<1/58){
+    GFX_MEM.fail[GFX.tier]=Date.now();
+    if(i>0&&setTier(GFX_ORDER[i-1]))FT.cool=2;
+    saveGfx();
+  } else if(lateF<0.02){
     FT.good++;
-    /* four good samples - about six seconds - before climbing, so a quiet
-       moment on a struggling machine does not promote it straight back */
-    if(FT.good>=4&&i<GFX_ORDER.length-1&&setTier(GFX_ORDER[i+1])){FT.good=0;FT.cool=6;}
+    /* six clean windows, about nine seconds, then at most one rung up - and only to a
+       tier that has not failed on this machine this week, and only if the GPU timer
+       (where there is one) says the bigger frame still fits */
+    if(FT.good>=6){
+      FT.good=0;
+      const up=GFX_ORDER[i+1];
+      const fits=!FT.gpu||FT.gpu*Math.pow((up?GFX_TIERS[up].res:1)/GFX.res,2)<10;
+      if(up&&!GFX_MEM.fail[up]&&fits&&setTier(up))FT.cool=3;
+      saveGfx();
+    }
   } else FT.good=0;
 }
+/* The GPU's own time for one frame in thirty, where the browser exposes a timer
+   (EXT_disjoint_timer_query_webgl2: Chrome on Windows and most Chromebooks). Read a
+   frame or two later, so it never stalls; a "disjoint" result is thrown away. */
+const GPUT={ext:null,gl:null,q:null,k:0};
+function gpuTimed(sc,cm){
+  if(GPUT.ext===null){
+    try{GPUT.gl=renderer.getContext();GPUT.ext=GPUT.gl.getExtension("EXT_disjoint_timer_query_webgl2")||false;}
+    catch(e){GPUT.ext=false;}
+  }
+  const X=GPUT.ext, gl=GPUT.gl;
+  if(!X){renderer.render(sc,cm);gpuCpu();return;}
+  if(GPUT.q&&gl.getQueryParameter(GPUT.q,gl.QUERY_RESULT_AVAILABLE)){
+    if(!gl.getParameter(X.GPU_DISJOINT_EXT)){
+      const ms=gl.getQueryParameter(GPUT.q,gl.QUERY_RESULT)/1e6;
+      FT.gpu=FT.gpu?FT.gpu*0.7+ms*0.3:ms;
+    }
+    gl.deleteQuery(GPUT.q);GPUT.q=null;
+  }
+  if(!GPUT.q&&++GPUT.k>=30){
+    GPUT.k=0;GPUT.q=gl.createQuery();
+    gl.beginQuery(X.TIME_ELAPSED_EXT,GPUT.q);renderer.render(sc,cm);gl.endQuery(X.TIME_ELAPSED_EXT);
+    gpuCpu();return;
+  }
+  renderer.render(sc,cm);gpuCpu();
+}
+/* the frame's own CPU work, script and draw calls, from the top of animate to here */
+function gpuCpu(){if(FT.t0){const ms=performance.now()-FT.t0;FT.cpu=FT.cpu?FT.cpu*0.9+ms*0.1:ms;}}
 
 function initRenderer(){
   if(renderer)return;
@@ -9726,7 +9974,9 @@ function initRenderer(){
      where antialiasing earns its cost, and resolution is the cheaper thing to
      trade. powerPreference is a hint, and on a Chromebook there is only one GPU
      to prefer, but it costs nothing to ask. */
-  renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,
+  /* ...except on "lowest" (see TWO MORE RUNGS): a machine that could not hold the
+     refresh at 0.47 of the pixels has no antialiasing budget either */
+  renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:!GFX_TIERS[GFX.tier].noAA,
     powerPreference:"high-performance",stencil:false});
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
   scene=new THREE.Scene();
@@ -10206,12 +10456,12 @@ function animate(){
   /* play-test, 27 Nov: Chapter VI's ships, the boat from the falls, the rats and its night sky
      are driven by updatePres, which this branch never called - so "Captain Newport set sail"
      played over a ship riding at anchor, and the boat from the falls never came in */
-  if(CS.active){updateFx(dt);updateFalling(dt);updateDrill(dt);updateHang(dt);updateSounding(dt);updatePres(dt);updateStarve(dt);updateLeaf(dt);updatePrice(dt);updateSky(dt);updatePly(dt);updateBay(dt);updateMid(dt);updateSou(dt);updateSal(dt);updateWork(dt);updateAnimals(dt);updateShadows();updateCutscene(dt);updateCsTalk(dt);updateReacts(dt);renderer.render(scene,cam);return;}   /* animals, 27 Nov: they go on moving under a cutscene */
+  if(CS.active){updateFx(dt);updateFalling(dt);updateDrill(dt);updateHang(dt);updateSounding(dt);updatePres(dt);updateStarve(dt);updateLeaf(dt);updatePrice(dt);updateSky(dt);updatePly(dt);updateBay(dt);updateMid(dt);updateSou(dt);updateSal(dt);updateWork(dt);updateAnimals(dt);updateShadows();updateCutscene(dt);updateCsTalk(dt);updateReacts(dt);gpuTimed(scene,cam);return;}   /* animals, 27 Nov: they go on moving under a cutscene */
   if(CAMLOCK.on){
     updateFx(dt);updateFlog(dt);updateShadows();updateReacts(dt);
     cam.position.lerp(CAMLOCK.pos,Math.min(1,dt*3.5));
     cam.lookAt(CAMLOCK.look);
-    renderer.render(scene,cam);return;
+    gpuTimed(scene,cam);return;
   }
   IDLE_T+=dt;
   strayCheck();
@@ -10228,7 +10478,7 @@ function animate(){
   updateSick(dt);updateCapt(dt);updatePres(dt);updateStarve(dt);updateLeaf(dt);updatePrice(dt);updateSky(dt);updatePly(dt);updateBay(dt);updateMid(dt);updateSou(dt);updateSal(dt);updateWork(dt);
   if(LESSON.on){
     updateFx(dt);updateLesson(dt);updateShadows();updateReacts(dt);
-    renderer.render(scene,cam);return;
+    gpuTimed(scene,cam);return;
   }
   /* loading a matchlock is done standing still - you are at the mark */
   const moving=(!GUN.active)&&(moveVec.x*moveVec.x+moveVec.y*moveVec.y)>0.02;
@@ -10436,7 +10686,7 @@ function animate(){
      barrel - which is the worst possible lie for this particular button to tell.
      Every eighth frame, same as the guide, and it is a handful of DOM writes. */
   if((labelTick&7)===4&&gunHeld())refreshGunUI();
-  renderer.render(scene,cam);
+  gpuTimed(scene,cam);
 }
 
 /* ========== WHICH CHAPTER AM I IN ==========
@@ -22066,9 +22316,9 @@ function liveGroundCol(x,z){
 }
 /* one owner for what the tier changes here: how many tufts are drawn, and the water's ripples */
 function liveTier(){
-  const k=GFX.tier==="low"?0.4:GFX.tier==="medium"?0.7:1;
+  const k=GFX.tier==="lowest"?0.2:GFX.tier==="lower"?0.28:GFX.tier==="low"?0.4:GFX.tier==="medium"?0.7:1;
   for(const m of LIVE.inst)m.count=Math.floor((m.userData.n||0)*k);
-  for(const w of LIVE.water){const u=w.material&&w.material.userData.u;if(u)u.uQ.value=GFX.tier==="low"?0:1;}
+  for(const w of LIVE.water){const u=w.material&&w.material.userData.u;if(u)u.uQ.value=gfxLow()?0:1;}
 }
 /* ========== WATER THAT READS AS WATER ==========
    Opaque, like every other surface: a slow swell in the vertex shader (so the waterline
@@ -22080,7 +22330,7 @@ function liveTier(){
 function waterMat(hex,opt){
   opt=opt||{};
   const m=new THREE.MeshLambertMaterial({color:lin(hex)});
-  const u={uT:{value:0},uQ:{value:GFX.tier==="low"?0:1},uAmp:{value:opt.amp===undefined?0.14:opt.amp},
+  const u={uT:{value:0},uQ:{value:gfxLow()?0:1},uAmp:{value:opt.amp===undefined?0.14:opt.amp},
     uSun:{value:new THREE.Vector3(0.36,0.9,0.24)},uSunC:{value:new THREE.Color(1,0.9,0.75)},
     uSky:{value:lin(opt.sky||0xb9ccd3)},uCam:{value:new THREE.Vector3()}};
   m.userData.u=u;
@@ -22575,8 +22825,9 @@ function flatShip(variant,s){
     const mm=Array.isArray(o.material)?o.material[0]:o.material;
     if(!mm||mm.transparent)return;
     const mc=(!mm.vertexColors&&mm.color)?mm.color:null;
+    const at=figVertWorld(o);
     for(let i=0;i<pa.count;i++){
-      v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);
+      at(pa,i,v);
       P.push(v.x,v.y,v.z);
       if(mc)C.push(mc.r,mc.g,mc.b); else if(ca)C.push(ca.getX(i),ca.getY(i),ca.getZ(i)); else C.push(1,1,1);
     }
@@ -25385,7 +25636,7 @@ function applyLook(){
    clouds and the vignette (a full-screen blended layer the compositor pays for every
    frame). Called by setTier and by applyLook. */
 function tierLook(){
-  const low=GFX.tier==="low";
+  const low=gfxLow();
   GRAIN.value=GRAIN_BY_TIER[GFX.tier]||0;
   if(CLOUDS)CLOUDS.visible=!low;
   const v=document.getElementById("vig");
@@ -41576,7 +41827,7 @@ registerWorld("ch15",function(root){
     const O={good:{win:0xd2d8dc},nurse:{wall:0x806648,win:0xeae2c8},
       touch:{wall:0xa48c66,floor:0x8a7454,win:0xf4ecd2,pulpit:true},
       fast:{wall:0xb0a080,floor:0x806a4e,win:0xdfe2e2,pulpit:true,table:false,gallery:true}}[kind]||{};
-    const sh=salHall(hg,G,O), low=GFX.tier==="low";
+    const sh=salHall(hg,G,O), low=gfxLow();
     const X=function(dx){return SAL_HALL[0]+dx;}, Z=function(dz){return SAL_HALL[1]+dz;};
     const crowd=new THREE.Group(), pulpitY=G(X(0),Z(-23.6))+3;
     const put=function(f,x,z,yaw,y){f.position.set(x,y!=null?y:G(x,z),z);f.rotation.y=yaw;crowd.add(f);return f;};
@@ -42685,7 +42936,16 @@ function toastMenu(m){$("adminMsg").textContent=m;}
    list nobody finishes is a list nobody reads.
    Add to the TOP of this array. The build stamp below it is generated. */
 const PATCH_NOTES=[
-  {when:"28 November 2026 · latest",
+  {when:"30 November 2026 · latest",
+   head:"Smoother on slower computers",
+   lines:[
+     "<b>Fewer stutters</b>",
+     "On a computer close to the limit, the graphics setting used to keep stepping up and down every few seconds, so the game stuttered all the time. It now settles on one setting and remembers it, so your next visit starts there.",
+     "<b>Lighter crowds</b>",
+     "Each person is now drawn in two pieces instead of up to fifteen. The busiest chapters ask far less of the computer, and nobody looks any different.",
+     "<b>Two lower settings</b>",
+     "A very slow computer can now go lower than before, down to a setting without edge smoothing, to stay smooth. Add <i>?diag</i> to the address to see the frame rate and setting in the corner."]},
+  {when:"28 November 2026",
    head:"Chapter XV: No Infallible Proof",
    lines:[
      "<b>A new chapter: Salem, 1692, to the reckoning of 1711</b>",
@@ -44096,7 +44356,7 @@ function bestPixelRatio(w,h){
      budget at every tier, so the budget branch never fires and the scaler had
      nothing to give up. Multiplying the result is what makes the tier real.
      The old hard floor of 1.0 had the same effect from the other direction. */
-  return Math.max(0.5,fit*GFX.res);
+  return Math.max(0.3,fit*GFX.res);   /* floor 0.3: "lowest" needs the room (30 Nov) */
 }
 try{
   ["fullscreenchange","webkitfullscreenchange","msfullscreenchange"].forEach(function(ev){
@@ -44179,7 +44439,7 @@ updateInk();
    chased once per session; a failed or offline fetch does nothing at all; and the
    reload carries ?v= so it cannot be answered from the same cache that caused it.
    Existing query parameters are preserved, so ?admin survives an update. */
-const BUILD="20261128-1524";
+const BUILD="20261130-1803";
 (function(){
   try{
     if(!window.fetch||location.protocol==="file:")return;
